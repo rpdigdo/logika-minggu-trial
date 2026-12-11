@@ -50,6 +50,7 @@
   }
   .level-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--line-dark)}
   .level-btn.active{background:var(--blue-soft); border-color:var(--blue-dark); color:var(--blue-dark); box-shadow:0 3px 0 var(--blue-dark)}
+  .level-note{margin:8px 2px 0; color:var(--muted); font-weight:800; font-size:14px}
 
   /* Progress */
   .progress-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 12px}
@@ -243,22 +244,37 @@
     background:#EFF8FE; display:flex; align-items:center; justify-content:center; min-height:0;
   }
   .map-cell.alt{background:#FFFFFF}
-  .map-cell .q-badge{
-    position:absolute; top:1px; left:1px; min-width:19px; height:19px; border-radius:999px;
-    background:var(--blue-dark); color:#fff; font-size:12px; font-weight:900; line-height:19px; text-align:center; padding:0 4px;
-  }
   .q-list{display:flex; flex-direction:column; gap:9px; margin-top:16px}
-  .q-chip{
-    display:flex; align-items:center; gap:10px; text-align:left; min-height:54px; width:100%;
-    border:2.5px solid var(--line); background:#fff; border-radius:16px; padding:8px 14px;
+  .q-row{
+    display:flex; align-items:center; gap:10px; min-height:64px; width:100%;
+    border:2.5px solid var(--line); background:#fff; border-radius:16px; padding:8px 12px;
     font-weight:900; font-size:17px;
   }
-  .q-chip.current{border-color:var(--blue-dark); background:var(--blue-soft)}
-  .q-chip .q-num{
+  .q-row.mark-ok{border-color:var(--ok)} .q-row.mark-bad{border-color:var(--bad)}
+  .q-row .q-num{
     width:30px; height:30px; border-radius:50%; background:var(--yellow); border:2.5px solid #333;
     display:flex; align-items:center; justify-content:center; font-size:16px; flex:none;
   }
-  .q-chip .q-ans{margin-left:auto; color:var(--blue-dark); white-space:nowrap}
+  .q-row .q-text{flex:1; min-width:0}
+  .q-row .q-ans{margin-left:auto; color:var(--blue-dark); white-space:nowrap}
+  .q-mark{font-size:22px; font-weight:900; flex:none}
+  .q-mark.ok{color:var(--ok)} .q-mark.bad{color:var(--bad)}
+  /* Coordinate answer box: tap to type the square, like B2 */
+  .coord-input{
+    width:84px; min-height:52px; flex:none; border-radius:14px; padding:6px 8px;
+    border:3px dashed var(--blue-dark); background:var(--blue-soft);
+    font-family:"Baloo 2",sans-serif; font-weight:800; font-size:26px; color:var(--ink);
+    text-align:center; letter-spacing:2px; text-transform:uppercase;
+    appearance:none; -webkit-appearance:none;
+  }
+  .coord-input::placeholder{color:var(--blue-dark); opacity:1}
+  .coord-input:focus{outline:4px solid var(--yellow); outline-offset:1px; background:#fff}
+  .coord-input.filled{border-style:solid; background:#fff}
+  .coord-example{
+    display:inline-flex; align-items:center; justify-content:center; min-width:64px; min-height:44px;
+    border:3px solid var(--blue-dark); border-radius:13px; background:#fff; padding:2px 10px;
+    font-family:"Baloo 2",sans-serif; font-weight:800; font-size:24px; letter-spacing:2px; vertical-align:middle;
+  }
   .choice-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px}
   .choice-btn{
     position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
@@ -356,6 +372,7 @@
       <span class="level-label" id="level-label">Level</span>
       <div class="level-btns" id="level-btns" role="group" aria-labelledby="level-label"></div>
     </div>
+    <p class="level-note">Two Sundays in a row at 85% or more moves you up a level. Two Sundays in a row below 70% moves you down.</p>
   </header>
   <main id="app"></main>
 </div>
@@ -401,6 +418,28 @@ function icon(name, size){
   } else if(name === "leaf"){
     inner = '<path d="M10 38 C10 18 24 8 40 8 C40 27 29 40 12 40 C11 40 10 39 10 38 Z" fill="#00B050" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
       + '<path d="M13 37 C20 28 28 19 37 12" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"/>';
+  } else if(name === "ball"){
+    inner = '<circle cx="24" cy="24" r="18" fill="#FFFFFF" stroke="#333" stroke-width="2.5"/>'
+      + '<path d="M7 17 A18 18 0 0 1 41 17 L24 24 Z" fill="#FF2B2B" stroke="#333" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M9 35 A18 18 0 0 0 39 35 L24 24 Z" fill="#0066FF" stroke="#333" stroke-width="2.2" stroke-linejoin="round"/>';
+  } else if(name === "crown"){
+    inner = '<polygon points="6,36 6,16 16,26 24,10 32,26 42,16 42,36" fill="#FFD400" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<rect x="6" y="36" width="36" height="6" rx="2" fill="#FF9600" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="24" cy="29" r="3.5" fill="#FF2B2B" stroke="#333" stroke-width="1.8"/>';
+  } else if(name === "key"){
+    inner = '<circle cx="16" cy="16" r="10" fill="#FFD400" stroke="#333" stroke-width="2.5"/>'
+      + '<circle cx="16" cy="16" r="4" fill="#FFFFFF" stroke="#333" stroke-width="2"/>'
+      + '<path d="M23 23 L40 40 M33 33 L40 28 M38 38 L44 33" fill="none" stroke="#FF9600" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M23 23 L40 40 M33 33 L40 28 M38 38 L44 33" fill="none" stroke="#333" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>';
+  } else if(name === "bell"){
+    inner = '<path d="M24 8 C15 8 12 16 12 26 L12 34 L8 40 L40 40 L36 34 L36 26 C36 16 33 8 24 8 Z" fill="#FFD400" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<circle cx="24" cy="44" r="4" fill="#FF7A00" stroke="#333" stroke-width="2"/>'
+      + '<rect x="12" y="32" width="24" height="5" fill="#FF9600"/>';
+  } else if(name === "kite"){
+    inner = '<polygon points="24,4 38,20 24,38 10,20" fill="#FF4FA3" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<polygon points="24,4 38,20 24,20" fill="#00B8D9"/>'
+      + '<polygon points="10,20 24,20 24,38" fill="#FFD400"/>'
+      + '<path d="M24 38 C20 42 28 44 24 47" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"/>';
   }
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+'</svg>';
 }
@@ -431,152 +470,17 @@ var DOT_COLORS = [
   {name:"pink", hex:"#FF4FA3", text:"#fff"},
   {name:"cyan", hex:"#00B8D9", text:"#333"},
   {name:"lime", hex:"#7AC70C", text:"#333"},
-  {name:"brown", hex:"#A0522D", text:"#fff"}
+  {name:"brown", hex:"#A0522D", text:"#fff"},
+  {name:"teal", hex:"#008080", text:"#fff"},
+  {name:"magenta", hex:"#C2189B", text:"#fff"},
+  {name:"navy", hex:"#1A3A8F", text:"#fff"},
+  {name:"olive", hex:"#6B8E00", text:"#fff"},
+  {name:"maroon", hex:"#8B1E3F", text:"#fff"},
+  {name:"sky", hex:"#4FC3F7", text:"#333"}
 ];
 
 var DATA = {
 1:{
-  color:{
-    palette:[
-      {name:"Blue", hex:"#0066FF", text:"#fff"},
-      {name:"Red", hex:"#FF2B2B", text:"#fff"},
-      {name:"Yellow", hex:"#FFD400", text:"#333"}
-    ],
-    rows:["111111","112211","122221","222222","233332","233332"]
-  },
-  dots:{
-    points:[[70,262],[70,142],[160,58],[250,142],[250,262],[160,262]],
-    decoys:[]
-  },
-  sums:{
-    key:{apple:2, star:3, heart:4},
-    baskets:[["apple","star","heart"],["star","star","apple"],["heart","heart","star"]],
-    reverse:null
-  },
-  code:{
-    key:[
-      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
-      {shape:"square", color:"#0066FF", colorName:"blue", arrow:"up"},
-      {shape:"triangle", color:"#FFD400", colorName:"yellow", arrow:"left"}
-    ],
-    seq:[0,1,2,1,0]
-  },
-  complete:{
-    segments:[
-      {a:[50,90], b:[50,170], kind:"present"},
-      {a:[150,90], b:[150,170], kind:"present"},
-      {a:[50,170], b:[150,170], kind:"present"},
-      {a:[50,90], b:[100,40], kind:"present"},
-      {a:[85,170], b:[85,125], kind:"present"},
-      {a:[100,40], b:[150,90], kind:"missing"},
-      {a:[115,170], b:[115,125], kind:"missing"},
-      {a:[85,125], b:[115,125], kind:"missing"}
-    ]
-  },
-  treasure:{
-    size:5,
-    items:[
-      {name:"star", col:1, row:1},
-      {name:"heart", col:3, row:0},
-      {name:"apple", col:0, row:3},
-      {name:"moon", col:4, row:4}
-    ],
-    questions:[{type:"find", item:0},{type:"find", item:2},{type:"find", item:3},{type:"find", item:1}]
-  },
-  build:{
-    viewBox:[300,220],
-    slots:[
-      {id:"tail", name:"Tail", color:"#FF7A00", shape:{kind:"poly", points:"20,110 88,52 88,168"}},
-      {id:"body", name:"Body", color:"#0066FF", shape:{kind:"poly", points:"88,52 192,34 192,186 88,168"}},
-      {id:"head", name:"Head", color:"#FFD400", shape:{kind:"poly", points:"192,34 282,110 192,186"}},
-      {id:"fin", name:"Fin", color:"#00B050", shape:{kind:"poly", points:"122,112 168,72 168,152"}}
-    ],
-    decoys:[],
-    tray:["head","tail","fin","body"],
-    decor:'<circle cx="232" cy="92" r="8" fill="#333"/><circle cx="235" cy="89" r="2.6" fill="#fff"/>'
-  },
-  path:{
-    start:6,
-    ops:[["+",5],["-",3],["+",7],["-",4],["+",9],["-",6],["+",8],["-",5]]
-  }
-},
-2:{
-  color:{
-    palette:[
-      {name:"Blue", hex:"#0066FF", text:"#fff"},
-      {name:"Red", hex:"#FF2B2B", text:"#fff"},
-      {name:"Yellow", hex:"#FFD400", text:"#333"},
-      {name:"Orange", hex:"#FF7A00", text:"#fff"}
-    ],
-    rows:["11122111","11133111","11133111","11133111","11233211","11233211","11122111","11144111"]
-  },
-  dots:{
-    points:[[160,38],[212,112],[252,232],[198,208],[122,208],[68,232],[108,112],[160,142]],
-    decoys:[]
-  },
-  sums:{
-    key:{apple:4, star:6, heart:3, moon:8},
-    baskets:[["apple","star","heart"],["moon","apple","star","heart"],["star","star","moon"],["heart","heart","apple","moon"]],
-    reverse:null
-  },
-  code:{
-    key:[
-      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
-      {shape:"square", color:"#0066FF", colorName:"blue", arrow:"up"},
-      {shape:"triangle", color:"#FFD400", colorName:"yellow", arrow:"left"},
-      {shape:"star", color:"#00B050", colorName:"green", arrow:"down"}
-    ],
-    seq:[3,0,1,2,0,3,1]
-  },
-  complete:{
-    segments:[
-      {a:[60,160], b:[140,160], kind:"present"},
-      {a:[40,130], b:[60,160], kind:"present"},
-      {a:[40,130], b:[160,130], kind:"present"},
-      {a:[100,50], b:[55,120], kind:"missing"},
-      {a:[55,120], b:[100,120], kind:"present"},
-      {a:[100,60], b:[145,120], kind:"present"},
-      {a:[100,120], b:[145,120], kind:"missing"},
-      {a:[100,130], b:[100,40], kind:"missing"},
-      {a:[140,160], b:[160,130], kind:"missing"},
-      {a:[100,40], b:[130,50], kind:"missing"},
-      {a:[130,50], b:[100,60], kind:"present"},
-      {a:[40,130], b:[100,40], kind:"decoy"},
-      {a:[160,130], b:[100,40], kind:"decoy"}
-    ]
-  },
-  treasure:{
-    size:7,
-    items:[
-      {name:"star", col:5, row:1},
-      {name:"heart", col:1, row:2},
-      {name:"apple", col:3, row:5},
-      {name:"moon", col:0, row:0},
-      {name:"fish", col:6, row:4},
-      {name:"flower", col:2, row:6}
-    ],
-    questions:[{type:"find",item:3},{type:"find",item:0},{type:"find",item:4},{type:"find",item:1},{type:"find",item:5},{type:"find",item:2}]
-  },
-  build:{
-    viewBox:[320,240],
-    slots:[
-      {id:"sailBig", name:"Big sail", color:"#FFD400", shape:{kind:"poly", points:"150,42 150,152 68,152"}},
-      {id:"sailSmall", name:"Small sail", color:"#00B050", shape:{kind:"poly", points:"170,62 170,152 242,152"}},
-      {id:"hullLeft", name:"Left hull", color:"#0066FF", shape:{kind:"poly", points:"42,166 160,166 138,216 68,216"}},
-      {id:"hullRight", name:"Right hull", color:"#8A2BE2", shape:{kind:"poly", points:"160,166 278,166 252,216 138,216"}},
-      {id:"mast", name:"Mast", color:"#A0522D", shape:{kind:"poly", points:"152,18 168,18 168,166 152,166"}},
-      {id:"flag", name:"Flag", color:"#FF2B2B", shape:{kind:"poly", points:"168,18 214,34 168,50"}}
-    ],
-    decoys:[],
-    tray:["flag","hullRight","sailBig","mast","hullLeft","sailSmall"],
-    decor:'<path d="M10 228 q18 -12 36 0 q18 12 36 0 q18 -12 36 0 q18 12 36 0 q18 -12 36 0 q18 12 36 0 q18 -12 36 0 q18 12 36 0" fill="none" stroke="#1CB0F6" stroke-width="5" stroke-linecap="round"/>'
-  },
-  path:{
-    start:14,
-    ops:[["+",12],["-",7],["+",9],["-",11],["+",12],["-",5],["+",8],["-",12],["+",11],["-",6],["+",10],["-",9]]
-  }
-},
-3:{
   color:{
     palette:[
       {name:"Blue", hex:"#0066FF", text:"#fff"},
@@ -666,6 +570,465 @@ var DATA = {
     start:7,
     ops:[["+",8],["x",2],["-",12],["+",14],["-",9],["x",2],["-",17],["+",12],["-",15],["x",2],["-",19],["+",16],["-",11],["+",13],["-",18],["x",2]]
   }
+},
+2:{
+  color:{
+    palette:[
+      {name:"Blue", hex:"#0066FF", text:"#fff"},
+      {name:"Red", hex:"#FF2B2B", text:"#fff"},
+      {name:"Yellow", hex:"#FFD400", text:"#333"},
+      {name:"White", hex:"#FFFFFF", text:"#333"},
+      {name:"Orange", hex:"#FF7A00", text:"#fff"}
+    ],
+    rows:["11112221111","13122222131","11144444111","11144144111","31144444113","11244444211","12244444221","12222222221","11315551311","11111311111","13111111131"]
+  },
+  dots:{
+    points:[[160,28],[208,92],[208,178],[260,250],[214,226],[186,278],[134,278],[106,226],[60,250],[112,178],[112,92]],
+    decoys:[
+      {point:[160,140], name:"black", hex:"#222222", text:"#fff"},
+      {point:[52,52], name:"gray", hex:"#9AA0A6", text:"#fff"},
+      {point:[268,52], name:"brown", hex:"#A0522D", text:"#fff"}
+    ]
+  },
+  sums:{
+    key:{apple:9, star:6, heart:4, moon:13, fish:null},
+    baskets:[["apple","star","moon"],["heart","heart","moon","star"],["moon","moon","apple"],["star","heart","apple","moon"],["fish","apple","heart"]],
+    reverse:{basket:4, unknown:"fish", total:25}
+  },
+  code:{
+    key:[
+      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
+      {shape:"square", color:"#0066FF", colorName:"blue", arrow:"up"},
+      {shape:"triangle", color:"#FFD400", colorName:"yellow", arrow:"left"},
+      {shape:"star", color:"#00B050", colorName:"green", arrow:"down"},
+      {shape:"diamond", color:"#8A2BE2", colorName:"purple", arrow:"right"},
+      {shape:"circle", color:"#FF4FA3", colorName:"pink", arrow:"down"}
+    ],
+    seq:[4,0,2,5,1,3,0,4,2,5]
+  },
+  complete:{
+    segments:[
+      {a:[35,145], b:[165,145], kind:"present"},
+      {a:[100,145], b:[100,35], kind:"present"},
+      {a:[100,40], b:[55,135], kind:"present"},
+      {a:[100,135], b:[145,135], kind:"present"},
+      {a:[30,188], b:[70,188], kind:"present"},
+      {a:[100,35], b:[128,45], kind:"present"},
+      {a:[35,145], b:[60,175], kind:"missing"},
+      {a:[60,175], b:[140,175], kind:"missing"},
+      {a:[140,175], b:[165,145], kind:"missing"},
+      {a:[55,135], b:[100,135], kind:"missing"},
+      {a:[100,55], b:[145,135], kind:"missing"},
+      {a:[128,45], b:[100,55], kind:"missing"},
+      {a:[85,188], b:[125,188], kind:"missing"},
+      {a:[140,188], b:[180,188], kind:"missing"},
+      {a:[55,135], b:[145,55], kind:"decoy"},
+      {a:[35,145], b:[140,175], kind:"decoy"},
+      {a:[100,35], b:[165,145], kind:"decoy"},
+      {a:[30,188], b:[100,145], kind:"decoy"}
+    ]
+  },
+  treasure:{
+    size:9,
+    items:[
+      {name:"star", col:7, row:1},
+      {name:"heart", col:2, row:2},
+      {name:"apple", col:5, row:7},
+      {name:"moon", col:0, row:5},
+      {name:"fish", col:3, row:3},
+      {name:"flower", col:8, row:8},
+      {name:"sun", col:4, row:0},
+      {name:"leaf", col:1, row:7},
+      {name:"ball", col:6, row:4},
+      {name:"crown", col:2, row:6}
+    ],
+    questions:[
+      {type:"find",item:6},{type:"find",item:0},{type:"find",item:7},{type:"find",item:1},
+      {type:"find",item:3},{type:"find",item:2},{type:"find",item:5},{type:"find",item:8},
+      {type:"reverse", col:3, row:3, choices:[4,0,9,2]}
+    ]
+  },
+  build:{
+    viewBox:[320,240],
+    slots:[
+      {id:"nose", name:"Nose", color:"#FF2B2B", shape:{kind:"poly", points:"160,18 196,78 124,78"}},
+      {id:"bodyL", name:"Left body", color:"#FFFFFF", shape:{kind:"poly", points:"124,78 160,78 160,168 124,168"}},
+      {id:"bodyR", name:"Right body", color:"#4FC3F7", shape:{kind:"poly", points:"160,78 196,78 196,168 160,168"}},
+      {id:"window", name:"Window", color:"#0066FF", shape:{kind:"circle", cx:160, cy:112, r:20}},
+      {id:"finL", name:"Left fin", color:"#FF7A00", shape:{kind:"poly", points:"124,128 84,196 124,196"}},
+      {id:"finR", name:"Right fin", color:"#FF9600", shape:{kind:"poly", points:"196,128 236,196 196,196"}},
+      {id:"stripe", name:"Stripe", color:"#8A2BE2", shape:{kind:"poly", points:"124,168 196,168 196,186 124,186"}},
+      {id:"flame", name:"Flame", color:"#FFD400", shape:{kind:"poly", points:"140,186 180,186 160,234"}},
+      {id:"flameCore", name:"Flame core", color:"#FF2B2B", shape:{kind:"poly", points:"150,186 170,186 160,216"}}
+    ],
+    decoys:[
+      {id:"decoyStar", name:"Star", color:"#00B050", shape:{kind:"poly", points:"40,4 49,29 76,30 55,46 62,72 40,57 18,72 25,46 4,30 31,29"}},
+      {id:"decoySquare", name:"Square", color:"#FF4FA3", shape:{kind:"poly", points:"10,10 70,10 70,70 10,70"}},
+      {id:"decoyDiamond", name:"Diamond", color:"#8A2BE2", shape:{kind:"poly", points:"40,5 75,40 40,75 5,40"}}
+    ],
+    tray:["window","finR","decoyStar","nose","bodyL","flame","decoySquare","finL","stripe","bodyR","flameCore","decoyDiamond"],
+    decor:'<circle cx="52" cy="52" r="6" fill="#FFD400" stroke="#333" stroke-width="2.5"/><circle cx="272" cy="44" r="6" fill="#FFD400" stroke="#333" stroke-width="2.5"/><circle cx="282" cy="140" r="5" fill="#FFD400" stroke="#333" stroke-width="2.5"/><circle cx="40" cy="150" r="5" fill="#FFD400" stroke="#333" stroke-width="2.5"/>'
+  },
+  path:{
+    start:9,
+    ops:[["+",14],["-",8],["x",2],["-",15],["+",18],["-",9],["x",2],["-",24],["+",16],["-",11],["+",19],["-",13],["x",2],["-",28],["+",15],["-",17],["+",12],["-",9]]
+  }
+},
+3:{
+  color:{
+    palette:[
+      {name:"Purple", hex:"#8A2BE2", text:"#fff"},
+      {name:"Brown", hex:"#A0522D", text:"#fff"},
+      {name:"Yellow", hex:"#FFD400", text:"#333"},
+      {name:"White", hex:"#FFFFFF", text:"#333"},
+      {name:"Orange", hex:"#FF7A00", text:"#fff"},
+      {name:"Green", hex:"#00B050", text:"#fff"}
+    ],
+    rows:["312111111213","122222222221","122442244221","324334433421","122445544221","122445544223","122434344221","122443434221","122434344221","112444444211","661551155166","666666666666"]
+  },
+  dots:{
+    points:[[45,278],[45,132],[75,76],[108,132],[160,60],[212,132],[245,76],[275,132],[275,278],[205,278],[205,212],[115,212],[115,278]],
+    decoys:[
+      {point:[72,185], name:"black", hex:"#222222", text:"#fff"},
+      {point:[248,185], name:"gray", hex:"#9AA0A6", text:"#fff"},
+      {point:[160,112], name:"brown", hex:"#A0522D", text:"#fff"},
+      {point:[160,245], name:"navy", hex:"#1A3A8F", text:"#fff"}
+    ]
+  },
+  sums:{
+    key:{apple:12, star:8, moon:17, heart:6, sun:null},
+    baskets:[["moon","apple","star"],["heart","heart","moon","apple"],["star","star","heart","moon"],["heart","star","moon","apple"],["sun","moon","heart"]],
+    reverse:{basket:4, unknown:"sun", total:38}
+  },
+  code:{
+    key:[
+      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
+      {shape:"square", color:"#FF2B2B", colorName:"red", arrow:"left"},
+      {shape:"circle", color:"#0066FF", colorName:"blue", arrow:"up"},
+      {shape:"triangle", color:"#0066FF", colorName:"blue", arrow:"down"},
+      {shape:"star", color:"#FFD400", colorName:"yellow", arrow:"right"},
+      {shape:"diamond", color:"#FFD400", colorName:"yellow", arrow:"left"}
+    ],
+    seq:[0,3,5,2,4,1,3,0,5,2,4]
+  },
+  complete:{
+    segments:[
+      {a:[100,16], b:[121,71], kind:"present"},
+      {a:[180,74], b:[134,111], kind:"present"},
+      {a:[149,168], b:[100,136], kind:"present"},
+      {a:[51,168], b:[66,111], kind:"present"},
+      {a:[20,74], b:[79,71], kind:"present"},
+      {a:[121,71], b:[180,74], kind:"missing"},
+      {a:[134,111], b:[149,168], kind:"missing"},
+      {a:[100,136], b:[51,168], kind:"missing"},
+      {a:[66,111], b:[20,74], kind:"missing"},
+      {a:[79,71], b:[100,16], kind:"missing"},
+      {a:[121,71], b:[134,111], kind:"missing"},
+      {a:[134,111], b:[100,136], kind:"missing"},
+      {a:[100,136], b:[66,111], kind:"missing"},
+      {a:[66,111], b:[79,71], kind:"missing"},
+      {a:[79,71], b:[121,71], kind:"missing"},
+      {a:[100,100], b:[100,16], kind:"decoy"},
+      {a:[100,100], b:[180,74], kind:"decoy"},
+      {a:[100,100], b:[149,168], kind:"decoy"},
+      {a:[100,100], b:[51,168], kind:"decoy"},
+      {a:[100,100], b:[20,74], kind:"decoy"}
+    ]
+  },
+  treasure:{
+    size:9,
+    items:[
+      {name:"star", col:8, row:2},
+      {name:"heart", col:1, row:1},
+      {name:"apple", col:6, row:8},
+      {name:"moon", col:0, row:6},
+      {name:"fish", col:4, row:4},
+      {name:"flower", col:7, row:6},
+      {name:"sun", col:3, row:0},
+      {name:"leaf", col:2, row:7},
+      {name:"ball", col:5, row:2},
+      {name:"crown", col:8, row:5},
+      {name:"key", col:1, row:4}
+    ],
+    questions:[
+      {type:"find",item:6},{type:"find",item:0},{type:"find",item:10},{type:"find",item:1},
+      {type:"find",item:3},{type:"find",item:2},{type:"find",item:5},{type:"find",item:8},
+      {type:"find",item:7},
+      {type:"reverse", col:4, row:4, choices:[4,9,0,6]}
+    ]
+  },
+  build:{
+    viewBox:[320,240],
+    slots:[
+      {id:"earL", name:"Left ear", color:"#A0522D", shape:{kind:"poly", points:"92,58 78,18 122,38"}},
+      {id:"earR", name:"Right ear", color:"#8B4513", shape:{kind:"poly", points:"228,58 242,18 198,38"}},
+      {id:"body", name:"Body", color:"#8A2BE2", shape:{kind:"ellipse", cx:160, cy:130, rx:78, ry:88}},
+      {id:"belly", name:"Belly", color:"#FFD6EC", shape:{kind:"ellipse", cx:160, cy:162, rx:44, ry:52}},
+      {id:"eyeBig", name:"Big eye", color:"#FFFFFF", shape:{kind:"circle", cx:124, cy:92, r:26}},
+      {id:"eyeSmall", name:"Small eye", color:"#FFF3D6", shape:{kind:"circle", cx:196, cy:92, r:20}},
+      {id:"beak", name:"Beak", color:"#FF7A00", shape:{kind:"poly", points:"144,104 176,104 160,126"}},
+      {id:"wingL", name:"Left wing", color:"#0066FF", shape:{kind:"poly", points:"88,118 56,170 96,198"}},
+      {id:"wingR", name:"Right wing", color:"#00B8D9", shape:{kind:"poly", points:"232,118 264,170 224,198"}},
+      {id:"footL", name:"Left foot", color:"#FF7A00", shape:{kind:"poly", points:"116,214 146,214 146,232 116,232"}},
+      {id:"footR", name:"Right foot", color:"#FF2B2B", shape:{kind:"poly", points:"174,214 204,214 204,232 174,232"}}
+    ],
+    decoys:[
+      {id:"decoyStar", name:"Star", color:"#FFD400", shape:{kind:"poly", points:"40,4 49,29 76,30 55,46 62,72 40,57 18,72 25,46 4,30 31,29"}},
+      {id:"decoyHeart", name:"Heart", color:"#FF4FA3", shape:{kind:"poly", points:"40,72 12,44 12,24 26,12 40,24 54,12 68,24 68,44"}},
+      {id:"decoySquare", name:"Square", color:"#00B050", shape:{kind:"poly", points:"10,10 70,10 70,70 10,70"}}
+    ],
+    tray:["belly","earR","decoyStar","wingL","eyeBig","body","decoyHeart","footL","beak","wingR","earL","eyeSmall","decoySquare","footR"],
+    decor:'<circle cx="124" cy="92" r="9" fill="#333"/><circle cx="196" cy="92" r="7" fill="#333"/><path d="M20 234 q20 -10 40 0 q20 10 40 0 q20 -10 40 0 q20 10 40 0 q20 -10 40 0 q20 10 40 0 q20 -10 40 0" fill="none" stroke="#00B050" stroke-width="5" stroke-linecap="round"/>'
+  },
+  path:{
+    start:12,
+    ops:[["+",18],["/",2],["x",3],["-",17],["+",24],["/",2],["x",2],["-",19],["+",15],["/",3],["x",3],["-",22],["+",17],["-",14],["x",2],["-",25],["+",19],["/",2],["+",23],["-",16]]
+  }
+},
+4:{
+  color:{
+    palette:[
+      {name:"Blue", hex:"#0066FF", text:"#fff"},
+      {name:"Orange", hex:"#FF7A00", text:"#fff"},
+      {name:"Yellow", hex:"#FFD400", text:"#333"},
+      {name:"White", hex:"#FFFFFF", text:"#333"},
+      {name:"Green", hex:"#00B050", text:"#fff"},
+      {name:"Pink", hex:"#FF4FA3", text:"#fff"}
+    ],
+    rows:["141111111111","411113331141","311111211114","331223232241","333223232421","333223232121","333223232221","331223232211","511111211115","551111111155","551611116155","556666666655"]
+  },
+  dots:{
+    points:[[160,28],[198,81],[263,78],[246,140],[289,189],[229,215],[217,279],[160,248],[103,279],[91,215],[31,189],[74,140],[57,78],[122,81]],
+    decoys:[
+      {point:[160,122], name:"black", hex:"#222222", text:"#fff"},
+      {point:[198,160], name:"gray", hex:"#9AA0A6", text:"#fff"},
+      {point:[160,198], name:"brown", hex:"#A0522D", text:"#fff"},
+      {point:[122,160], name:"navy", hex:"#1A3A8F", text:"#fff"},
+      {point:[42,278], name:"maroon", hex:"#8B1E3F", text:"#fff"}
+    ]
+  },
+  sums:{
+    key:{apple:14, star:9, moon:19, heart:7, fish:11, flower:null},
+    baskets:[["moon","fish","star"],["apple","apple","heart"],["fish","fish","moon"],["star","heart","apple","moon"],["heart","heart","fish","star"],["flower","moon","apple"]],
+    reverse:{basket:5, unknown:"flower", total:50}
+  },
+  code:{
+    key:[
+      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
+      {shape:"square", color:"#0066FF", colorName:"blue", arrow:"up"},
+      {shape:"triangle", color:"#FFD400", colorName:"yellow", arrow:"left"},
+      {shape:"star", color:"#00B050", colorName:"green", arrow:"down"},
+      {shape:"diamond", color:"#8A2BE2", colorName:"purple", arrow:"up"},
+      {shape:"circle", color:"#FF4FA3", colorName:"pink", arrow:"left"},
+      {shape:"square", color:"#FF7A00", colorName:"orange", arrow:"down"}
+    ],
+    seq:[4,0,6,2,5,1,3,6,0,4,2,5]
+  },
+  complete:{
+    segments:[
+      {a:[45,60], b:[45,120], kind:"present"},
+      {a:[45,60], b:[100,60], kind:"present"},
+      {a:[100,120], b:[100,180], kind:"present"},
+      {a:[100,180], b:[155,180], kind:"present"},
+      {a:[30,60], b:[100,27], kind:"present"},
+      {a:[85,180], b:[85,145], kind:"present"},
+      {a:[45,120], b:[45,180], kind:"missing"},
+      {a:[155,60], b:[155,120], kind:"missing"},
+      {a:[155,120], b:[155,180], kind:"missing"},
+      {a:[100,60], b:[100,120], kind:"missing"},
+      {a:[100,60], b:[155,60], kind:"missing"},
+      {a:[45,120], b:[100,120], kind:"missing"},
+      {a:[100,120], b:[155,120], kind:"missing"},
+      {a:[45,180], b:[100,180], kind:"missing"},
+      {a:[100,27], b:[170,60], kind:"missing"},
+      {a:[85,145], b:[115,145], kind:"missing"},
+      {a:[115,145], b:[115,180], kind:"missing"},
+      {a:[45,60], b:[100,120], kind:"decoy"},
+      {a:[155,60], b:[100,120], kind:"decoy"},
+      {a:[45,180], b:[100,120], kind:"decoy"},
+      {a:[155,180], b:[100,120], kind:"decoy"},
+      {a:[30,60], b:[170,60], kind:"decoy"}
+    ]
+  },
+  treasure:{
+    size:9,
+    items:[
+      {name:"star", col:7, row:0},
+      {name:"heart", col:2, row:3},
+      {name:"apple", col:8, row:7},
+      {name:"moon", col:1, row:6},
+      {name:"fish", col:5, row:5},
+      {name:"flower", col:3, row:8},
+      {name:"sun", col:0, row:1},
+      {name:"leaf", col:6, row:2},
+      {name:"ball", col:4, row:7},
+      {name:"crown", col:8, row:3},
+      {name:"key", col:2, row:5},
+      {name:"bell", col:6, row:6}
+    ],
+    questions:[
+      {type:"find",item:6},{type:"find",item:0},{type:"find",item:7},{type:"find",item:1},
+      {type:"find",item:3},{type:"find",item:2},{type:"find",item:5},{type:"find",item:8},
+      {type:"find",item:10},
+      {type:"reverse", col:5, row:5, choices:[4,9,11,0]},
+      {type:"reverse", col:8, row:3, choices:[9,4,2,11]}
+    ]
+  },
+  build:{
+    viewBox:[320,240],
+    slots:[
+      {id:"chimney", name:"Chimney", color:"#9AA0A6", shape:{kind:"poly", points:"52,58 76,58 76,92 52,92"}},
+      {id:"boiler", name:"Engine", color:"#0066FF", shape:{kind:"poly", points:"36,92 128,92 128,150 36,150"}},
+      {id:"cab", name:"Cab", color:"#FF2B2B", shape:{kind:"poly", points:"128,62 176,62 176,150 128,150"}},
+      {id:"cabRoof", name:"Cab roof", color:"#8A2BE2", shape:{kind:"poly", points:"120,62 184,62 176,44 128,44"}},
+      {id:"cabWindow", name:"Cab window", color:"#FFD400", shape:{kind:"poly", points:"140,76 164,76 164,104 140,104"}},
+      {id:"front", name:"Front", color:"#FF7A00", shape:{kind:"poly", points:"20,150 36,112 36,150"}},
+      {id:"carriage", name:"Carriage", color:"#00B050", shape:{kind:"poly", points:"192,92 292,92 292,150 192,150"}},
+      {id:"carriageRoof", name:"Carriage roof", color:"#FF9600", shape:{kind:"poly", points:"186,92 298,92 286,72 198,72"}},
+      {id:"carriageWindow", name:"Carriage window", color:"#FFFFFF", shape:{kind:"poly", points:"222,104 252,104 252,130 222,130"}},
+      {id:"wheel1", name:"Big wheel", color:"#333333", shape:{kind:"circle", cx:66, cy:172, r:24}},
+      {id:"wheel2", name:"Red wheel", color:"#FF2B2B", shape:{kind:"circle", cx:140, cy:178, r:19}},
+      {id:"wheel3", name:"Purple wheel", color:"#8A2BE2", shape:{kind:"circle", cx:242, cy:178, r:19}}
+    ],
+    decoys:[
+      {id:"decoyStar", name:"Star", color:"#FFD400", shape:{kind:"poly", points:"40,4 49,29 76,30 55,46 62,72 40,57 18,72 25,46 4,30 31,29"}},
+      {id:"decoyDiamond", name:"Diamond", color:"#FF4FA3", shape:{kind:"poly", points:"40,5 75,40 40,75 5,40"}},
+      {id:"decoySquare", name:"Square", color:"#00B8D9", shape:{kind:"poly", points:"10,10 70,10 70,70 10,70"}},
+      {id:"decoyHeart", name:"Heart", color:"#FF2B2B", shape:{kind:"poly", points:"40,72 12,44 12,24 26,12 40,24 54,12 68,24 68,44"}}
+    ],
+    tray:["cab","wheel2","decoyStar","carriage","chimney","cabWindow","decoyDiamond","boiler","wheel1","carriageRoof","front","decoySquare","cabRoof","wheel3","carriageWindow","decoyHeart"],
+    decor:'<circle cx="64" cy="40" r="11" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="3"/><circle cx="50" cy="24" r="8" fill="#FFFFFF" stroke="#9AA0A6" stroke-width="3"/><line x1="8" y1="202" x2="312" y2="202" stroke="#333" stroke-width="5" stroke-linecap="round"/><line x1="8" y1="216" x2="312" y2="216" stroke="#A0522D" stroke-width="5" stroke-linecap="round" stroke-dasharray="14 12"/>'
+  },
+  path:{
+    start:16,
+    ops:[["+",25],["-",14],["x",2],["-",26],["/",2],["+",33],["-",18],["x",2],["-",34],["+",27],["/",3],["+",29],["-",19],["x",2],["-",31],["+",26],["-",13],["/",3],["+",38],["-",17]]
+  }
+},
+5:{
+  color:{
+    palette:[
+      {name:"Blue", hex:"#0066FF", text:"#fff"},
+      {name:"Red", hex:"#FF2B2B", text:"#fff"},
+      {name:"Yellow", hex:"#FFD400", text:"#333"},
+      {name:"Purple", hex:"#8A2BE2", text:"#fff"},
+      {name:"White", hex:"#FFFFFF", text:"#333"},
+      {name:"Brown", hex:"#A0522D", text:"#fff"}
+    ],
+    rows:["111152341115","513452345211","123452345231","123452345231","123452345231","123452345231","113452345211","111152341111","111161161111","551161161155","511163361115","111166661111"]
+  },
+  dots:{
+    points:[[160,26],[195,75],[255,65],[245,125],[294,160],[245,195],[255,255],[195,245],[160,294],[125,245],[65,255],[75,195],[26,160],[75,125],[65,65],[125,75]],
+    decoys:[
+      {point:[160,160], name:"black", hex:"#222222", text:"#fff"},
+      {point:[160,108], name:"gray", hex:"#9AA0A6", text:"#fff"},
+      {point:[212,160], name:"brown", hex:"#A0522D", text:"#fff"},
+      {point:[160,212], name:"navy", hex:"#1A3A8F", text:"#fff"},
+      {point:[108,160], name:"maroon", hex:"#8B1E3F", text:"#fff"}
+    ]
+  },
+  sums:{
+    key:{apple:16, star:11, moon:23, heart:9, fish:14, crown:null},
+    baskets:[["moon","fish","apple"],["star","star","heart","moon"],["fish","fish","apple","heart"],["moon","moon","star"],["heart","apple","fish","star"],["crown","moon","fish"]],
+    reverse:{basket:5, unknown:"crown", total:61}
+  },
+  code:{
+    key:[
+      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
+      {shape:"triangle", color:"#FF2B2B", colorName:"red", arrow:"up"},
+      {shape:"circle", color:"#0066FF", colorName:"blue", arrow:"left"},
+      {shape:"square", color:"#0066FF", colorName:"blue", arrow:"down"},
+      {shape:"star", color:"#FFD400", colorName:"yellow", arrow:"right"},
+      {shape:"diamond", color:"#FFD400", colorName:"yellow", arrow:"up"},
+      {shape:"square", color:"#00B050", colorName:"green", arrow:"left"},
+      {shape:"star", color:"#8A2BE2", colorName:"purple", arrow:"down"}
+    ],
+    seq:[0,4,2,7,5,1,6,3,7,0,5,2,4]
+  },
+  complete:{
+    segments:[
+      {a:[68,22], b:[132,22], kind:"present"},
+      {a:[178,132], b:[132,178], kind:"present"},
+      {a:[22,132], b:[22,68], kind:"present"},
+      {a:[100,52], b:[148,100], kind:"present"},
+      {a:[130,130], b:[70,130], kind:"present"},
+      {a:[100,100], b:[148,100], kind:"present"},
+      {a:[132,22], b:[178,68], kind:"missing"},
+      {a:[178,68], b:[178,132], kind:"missing"},
+      {a:[132,178], b:[68,178], kind:"missing"},
+      {a:[68,178], b:[22,132], kind:"missing"},
+      {a:[22,68], b:[68,22], kind:"missing"},
+      {a:[148,100], b:[100,148], kind:"missing"},
+      {a:[100,148], b:[52,100], kind:"missing"},
+      {a:[52,100], b:[100,52], kind:"missing"},
+      {a:[70,70], b:[130,70], kind:"missing"},
+      {a:[130,70], b:[130,130], kind:"missing"},
+      {a:[70,130], b:[70,70], kind:"missing"},
+      {a:[100,100], b:[100,52], kind:"missing"},
+      {a:[100,100], b:[100,148], kind:"missing"},
+      {a:[100,100], b:[52,100], kind:"missing"},
+      {a:[68,22], b:[178,68], kind:"decoy"},
+      {a:[178,68], b:[132,178], kind:"decoy"},
+      {a:[132,178], b:[22,132], kind:"decoy"},
+      {a:[22,132], b:[68,22], kind:"decoy"},
+      {a:[132,22], b:[178,132], kind:"decoy"},
+      {a:[68,178], b:[22,68], kind:"decoy"}
+    ]
+  },
+  treasure:{
+    size:9,
+    items:[
+      {name:"star", col:8, row:1},
+      {name:"heart", col:3, row:2},
+      {name:"apple", col:6, row:7},
+      {name:"moon", col:0, row:4},
+      {name:"fish", col:4, row:5},
+      {name:"flower", col:2, row:8},
+      {name:"sun", col:5, row:0},
+      {name:"leaf", col:1, row:6},
+      {name:"ball", col:7, row:4},
+      {name:"crown", col:3, row:7},
+      {name:"key", col:8, row:6},
+      {name:"bell", col:2, row:4},
+      {name:"kite", col:6, row:2}
+    ],
+    questions:[
+      {type:"find",item:6},{type:"find",item:0},{type:"find",item:12},{type:"find",item:1},
+      {type:"find",item:3},{type:"find",item:2},{type:"find",item:5},{type:"find",item:8},
+      {type:"find",item:7},{type:"find",item:10},
+      {type:"reverse", col:4, row:5, choices:[4,9,11,12]},
+      {type:"reverse", col:3, row:7, choices:[9,4,2,11]}
+    ]
+  },
+  build:{
+    viewBox:[320,240],
+    slots:[
+      {id:"towerL", name:"Left tower", color:"#0066FF", shape:{kind:"poly", points:"36,96 92,96 92,208 36,208"}},
+      {id:"towerR", name:"Right tower", color:"#8A2BE2", shape:{kind:"poly", points:"228,96 284,96 284,208 228,208"}},
+      {id:"roofL", name:"Left roof", color:"#FF2B2B", shape:{kind:"poly", points:"64,34 100,96 28,96"}},
+      {id:"roofR", name:"Right roof", color:"#FF7A00", shape:{kind:"poly", points:"256,34 292,96 220,96"}},
+      {id:"wall", name:"Wall", color:"#FFD400", shape:{kind:"poly", points:"92,128 228,128 228,208 92,208"}},
+      {id:"topWall", name:"Top wall", color:"#00B050", shape:{kind:"poly", points:"92,104 228,104 228,128 92,128"}},
+      {id:"gate", name:"Gate", color:"#A0522D", shape:{kind:"poly", points:"138,208 138,160 160,142 182,160 182,208"}},
+      {id:"windowL", name:"Yellow window", color:"#FFD400", shape:{kind:"circle", cx:64, cy:138, r:15}},
+      {id:"windowR", name:"Pink window", color:"#FF4FA3", shape:{kind:"circle", cx:256, cy:138, r:15}},
+      {id:"windowC", name:"White window", color:"#FFFFFF", shape:{kind:"circle", cx:160, cy:116, r:13}},
+      {id:"flagL", name:"Pink flag", color:"#FF4FA3", shape:{kind:"poly", points:"64,10 96,20 64,30"}},
+      {id:"flagR", name:"Cyan flag", color:"#00B8D9", shape:{kind:"poly", points:"256,10 288,20 256,30"}},
+      {id:"ground", name:"Ground", color:"#00B050", shape:{kind:"poly", points:"28,208 292,208 292,224 28,224"}}
+    ],
+    decoys:[
+      {id:"decoyStar", name:"Star", color:"#FFD400", shape:{kind:"poly", points:"40,4 49,29 76,30 55,46 62,72 40,57 18,72 25,46 4,30 31,29"}},
+      {id:"decoySquare", name:"Square", color:"#FF2B2B", shape:{kind:"poly", points:"10,10 70,10 70,70 10,70"}},
+      {id:"decoyDiamond", name:"Diamond", color:"#0066FF", shape:{kind:"poly", points:"40,5 75,40 40,75 5,40"}},
+      {id:"decoyHeart", name:"Heart", color:"#FF4FA3", shape:{kind:"poly", points:"40,72 12,44 12,24 26,12 40,24 54,12 68,24 68,44"}}
+    ],
+    tray:["wall","flagR","decoyStar","towerL","gate","windowC","decoySquare","roofR","ground","windowL","towerR","decoyDiamond","topWall","flagL","roofL","windowR","decoyHeart"],
+    decor:'<line x1="64" y1="8" x2="64" y2="36" stroke="#333" stroke-width="4" stroke-linecap="round"/><line x1="256" y1="8" x2="256" y2="36" stroke="#333" stroke-width="4" stroke-linecap="round"/>'
+  },
+  path:{
+    start:18,
+    ops:[["+",24],["-",13],["x",2],["-",22],["/",3],["+",31],["-",17],["x",2],["-",29],["+",25],["/",2],["x",3],["-",39],["+",21],["-",16],["x",2],["-",34],["/",3],["+",37],["-",19],["+",16],["-",23]]
+  }
 }
 };
 
@@ -675,7 +1038,7 @@ var META = [
   {id:"sums", title:"Picture Sums", instruction:"Add the pictures in each basket and type the total."},
   {id:"code", title:"Shape Code", instruction:"Use the key to turn each shape into an arrow."},
   {id:"complete", title:"Complete the Picture", instruction:"Tap the dashed lines to make your picture match the model."},
-  {id:"treasure", title:"Treasure Map", instruction:"Find each picture and tap its square on the map."},
+  {id:"treasure", title:"Treasure Map", instruction:"Find each picture on the map. Type its square, like B2."},
   {id:"build", title:"Build the Picture", instruction:"Tap a piece, then tap the place where it belongs."},
   {id:"path", title:"Number Path", instruction:"Follow the path and type the number in each box."}
 ];
@@ -746,7 +1109,7 @@ function exampleHTML(id){
       }
     }
     return '<div style="display:grid;grid-template-columns:20px repeat(3,36px);gap:2px" aria-hidden="true">'+cells+'</div>'
-      + '<span>Where is the star?<br>The star is at <b>B2</b>.</span>';
+      + '<span>Where is the star?<br>Type its square: <span class="coord-example">B2</span></span>';
   }
   if(id === "build"){
     return '<svg width="66" height="66" viewBox="0 0 80 80" aria-hidden="true">'
@@ -781,7 +1144,7 @@ function freshAnswer(id, level){
   if(id === "sums") return {values:d.baskets.map(function(){return ""})};
   if(id === "code") return {values:d.seq.map(function(){return null;}), selected:0};
   if(id === "complete") return {on:d.segments.filter(function(s){return s.kind!=="present";}).map(function(){return false;})};
-  if(id === "treasure") return {answers:d.questions.map(function(){return null;}), selectedQ:0};
+  if(id === "treasure") return {answers:d.questions.map(function(q){return q.type==="find" ? "" : null;})};
   if(id === "build") return {placed:{}, selectedPiece:null};
   if(id === "path") return {values:d.ops.map(function(){return ""})};
   return {};
@@ -794,8 +1157,8 @@ function freshLevel(level){
     })
   };
 }
-var level = 3;
-var levels = {1:freshLevel(1), 2:freshLevel(2), 3:freshLevel(3)};
+var level = 1;
+var levels = {1:freshLevel(1), 2:freshLevel(2), 3:freshLevel(3), 4:freshLevel(4), 5:freshLevel(5)};
 function L(){ return levels[level]; }
 function actState(i){ return L().acts[i]; }
 /* Sequential play: an activity unlocks only after every activity before
@@ -828,6 +1191,7 @@ function pathValues(d){
   d.ops.forEach(function(op){
     if(op[0] === "+") cur += op[1];
     else if(op[0] === "-") cur -= op[1];
+    else if(op[0] === "/") cur /= op[1];
     else cur *= op[1];
     vals.push(cur);
   });
@@ -885,7 +1249,7 @@ function scoreActivity(i){
       var ok;
       if(q.type === "find"){
         var item = d.items[q.item];
-        ok = ans.answers[qi] === item.row*d.size + item.col;
+        ok = (ans.answers[qi] || "") === coordName(item.col, item.row);
       } else {
         var target = d.items.filter(function(it){ return it.col===q.col && it.row===q.row; })[0];
         ok = target && ans.answers[qi] === d.items.indexOf(target);
@@ -1123,11 +1487,8 @@ function renderTreasure(i, st, marks){
   var iconSize = size >= 9 ? 26 : (size === 7 ? 32 : 40);
   var itemAt = {};
   d.items.forEach(function(it, idx){ itemAt[it.row*size+it.col] = idx; });
-  var answerAt = {};
-  ans.answers.forEach(function(a, qi){
-    if(a !== null && d.questions[qi].type === "find") answerAt[a] = qi;
-  });
 
+  /* The map is for looking only: answers are typed, never tapped. */
   var grid = '<span class="map-head"></span>';
   for(var c=0;c<size;c++) grid += '<span class="map-head">'+"ABCDEFGHI"[c]+'</span>';
   for(var r=0;r<size;r++){
@@ -1135,61 +1496,64 @@ function renderTreasure(i, st, marks){
     for(var cc=0;cc<size;cc++){
       var idx = r*size+cc;
       var itemIdx = itemAt[idx];
-      var qIdx = answerAt[idx];
-      var markCls = "";
-      if(st.showMarks && qIdx !== undefined) markCls = marks[qIdx] ? " mark-ok" : " mark-bad";
-      grid += '<button type="button" class="map-cell'+((r+cc)%2?" alt":"")+markCls
-        + '" data-action="map-cell" data-idx="'+idx+'" data-fid="map-'+idx
-        + '" aria-label="Square '+coordName(cc,r)+(itemIdx!==undefined?", "+d.items[itemIdx].name:"")
-        + (qIdx!==undefined?", your answer for question "+(qIdx+1):"")+'">'
+      grid += '<span class="map-cell'+((r+cc)%2?" alt":"")+'">'
         + (itemIdx!==undefined ? icon(d.items[itemIdx].name, iconSize) : "")
-        + (qIdx!==undefined ? '<span class="q-badge">'+(qIdx+1)+'</span>' : "")
-        + '</button>';
+        + '</span>';
     }
   }
+  var mapDesc = d.items.map(function(it){
+    return it.name + " at " + coordName(it.col, it.row);
+  }).join(", ");
+
+  var lastFind = -1;
+  d.questions.forEach(function(q, qi){ if(q.type === "find") lastFind = qi; });
 
   var qList = d.questions.map(function(q, qi){
-    var text, ansText;
-    if(q.type === "find"){
-      text = "Where is the " + d.items[q.item].name + "?";
-      ansText = ans.answers[qi] === null ? "Tap a square"
-        : coordName(ans.answers[qi]%size, Math.floor(ans.answers[qi]/size));
-    } else {
-      text = "What is at " + coordName(q.col, q.row) + "?";
-      ansText = ans.answers[qi] === null ? "Pick below" : d.items[ans.answers[qi]].name;
-    }
     var markCls = st.showMarks ? (marks[qi] ? " mark-ok" : " mark-bad") : "";
-    return '<button type="button" class="q-chip'+(ans.selectedQ===qi?" current":"")+markCls
-      + '" data-action="treasure-q" data-idx="'+qi+'" data-fid="tq-'+qi+'">'
-      + '<span class="q-num">'+(qi+1)+'</span><span>'+text+'</span>'
-      + '<span class="q-ans">'+ansText+(st.showMarks ? (marks[qi]?" \u2713":" \u2715") : "")+'</span></button>';
-  }).join("");
-
-  var choices = "";
-  var revQ = null, revIdx = -1;
-  d.questions.forEach(function(q, qi){ if(q.type === "reverse"){ revQ = q; revIdx = qi; } });
-  if(revQ){
-    choices = '<p class="hint">Question '+(revIdx+1)+': What is at '+coordName(revQ.col, revQ.row)+'?</p>'
-      + '<div class="choice-row">' + revQ.choices.map(function(itemIdx){
-          var sel = ans.answers[revIdx] === itemIdx;
-          var markCls = "";
-          if(st.showMarks && sel) markCls = marks[revIdx] ? " mark-ok" : " mark-bad";
-          return '<button type="button" class="choice-btn'+(sel?" selected":"")+markCls
-            + '" data-action="treasure-choice" data-idx="'+itemIdx+'" data-fid="tchoice-'+itemIdx
+    var mark = st.showMarks
+      ? '<span class="q-mark '+(marks[qi]?"ok":"bad")+'" aria-hidden="true">'+(marks[qi]?"\u2713":"\u2715")+'</span>'
+      : "";
+    if(q.type === "find"){
+      var item = d.items[q.item];
+      var val = ans.answers[qi] || "";
+      return '<div class="q-row'+markCls+'">'
+        + '<span class="q-num">'+(qi+1)+'</span>'
+        + icon(item.name, 36)
+        + '<span class="q-text">Where is the '+item.name+'?</span>'
+        + mark
+        + '<input type="text" maxlength="2" autocomplete="off" autocorrect="off"'
+        + ' autocapitalize="characters" spellcheck="false"'
+        + ' enterkeyhint="'+(qi===lastFind ? "done" : "next")+'"'
+        + ' class="coord-input'+(val!==""?" filled":"")+'"'
+        + ' data-coord-act="'+i+'" data-idx="'+qi+'" data-fid="coord-'+qi+'"'
+        + ' value="'+val+'" placeholder="?"'
+        + ' aria-label="Answer for question '+(qi+1)+', where is the '+item.name
+        + '. Type the letter first, then the number, like B2">'
+        + '</div>';
+    }
+    return '<div class="q-row'+markCls+'">'
+      + '<span class="q-num">'+(qi+1)+'</span>'
+      + '<span class="q-text">What is at '+coordName(q.col, q.row)+'?</span>'
+      + mark
+      + '<span class="q-ans">'+(ans.answers[qi] === null ? "Pick below" : d.items[ans.answers[qi]].name)+'</span>'
+      + '</div>'
+      + '<div class="choice-row" role="group" aria-label="Choices for question '+(qi+1)+'">'
+      + q.choices.map(function(itemIdx){
+          var sel = ans.answers[qi] === itemIdx;
+          var cMarkCls = "";
+          if(st.showMarks && sel) cMarkCls = marks[qi] ? " mark-ok" : " mark-bad";
+          return '<button type="button" class="choice-btn'+(sel?" selected":"")+cMarkCls
+            + '" data-action="treasure-choice" data-qidx="'+qi+'" data-idx="'+itemIdx
+            + '" data-fid="tchoice-'+qi+'-'+itemIdx
             + '" aria-pressed="'+sel+'">'+icon(d.items[itemIdx].name,44)
             + '<span>'+d.items[itemIdx].name+'</span></button>';
         }).join("") + '</div>';
-  }
+  }).join("");
 
-  var cur = d.questions[ans.selectedQ];
-  var hint = cur.type === "find"
-    ? "Question "+(ans.selectedQ+1)+": tap the square with the "+d.items[cur.item].name+"."
-    : "Question "+(ans.selectedQ+1)+": look at "+coordName(cur.col,cur.row)+" and pick the picture below.";
-
-  return '<div class="map-grid" style="grid-template-columns:28px repeat('+size+',1fr)">'+grid+'</div>'
+  return '<p class="sr-only">Map squares: '+mapDesc+'.</p>'
+    + '<div class="map-grid" style="grid-template-columns:28px repeat('+size+',1fr)" aria-hidden="true">'+grid+'</div>'
     + '<div class="q-list">'+qList+'</div>'
-    + choices
-    + '<p class="hint" aria-live="polite">'+hint+'</p>';
+    + '<p class="hint">Tap an answer box and type the square: letter first, then number, like B2.</p>';
 }
 
 function shapeBBox(shape){
@@ -1303,7 +1667,7 @@ function renderPath(i, st, marks){
       "Box "+(vi+1)+" of "+d.ops.length+(isFinal?", last box":""));
   }
   function opLabel(op){
-    return (op[0] === "x" ? "\u00D7" : op[0]) + op[1];
+    return (op[0] === "x" ? "\u00D7" : (op[0] === "/" ? "\u00F7" : op[0])) + op[1];
   }
 
   for(var r=0;r<rows;r++){
@@ -1423,6 +1787,13 @@ function renderSummary(){
     + '<div class="total-hero"><div class="total-num">'+total+'%</div>'
     + '<div class="total-label">Total score from your first checks</div></div>'
     + '<p class="praise">'+praise+'</p>'
+    + (checked === 8
+        ? '<p class="level-note" style="text-align:center;margin:0 0 14px">'
+          + (total >= 85 ? "85% or more! Do it again next Sunday to move up a level."
+             : total < 70 ? "Below 70%. Two Sundays in a row below 70% moves you down a level."
+             : "Two Sundays in a row at 85% or more moves you up a level.")
+          + '</p>'
+        : '')
     + '<div class="summary-list">'+rows+'</div>'
     + '</section>'
     + '<nav class="bottom-nav" aria-label="Results navigation">'
@@ -1436,10 +1807,10 @@ function render(mode){
   var fid = active && active.dataset ? active.dataset.fid : null;
   var scrollY = window.scrollY;
 
-  document.getElementById("level-btns").innerHTML = [1,2,3].map(function(lv){
+  document.getElementById("level-btns").innerHTML = [1,2,3,4,5].map(function(lv){
     return '<button type="button" class="level-btn'+(lv===level?" active":"")
       + '" data-action="level" data-level="'+lv+'" data-fid="level-'+lv
-      + '" aria-pressed="'+(lv===level)+'">Level '+lv+'</button>';
+      + '" aria-pressed="'+(lv===level)+'" aria-label="Level '+lv+'">'+lv+'</button>';
   }).join("");
 
   var screen = L().screen;
@@ -1475,34 +1846,44 @@ function clearMarksInPlace(st){
   document.querySelectorAll(".mark-ok, .mark-bad").forEach(function(el){
     el.classList.remove("mark-ok", "mark-bad");
   });
-  document.querySelectorAll(".badge").forEach(function(el){ el.remove(); });
+  document.querySelectorAll(".badge, .q-mark").forEach(function(el){ el.remove(); });
   var fb = document.getElementById("feedback");
   if(fb) fb.remove();
 }
 document.addEventListener("input", function(e){
-  var input = e.target.closest ? e.target.closest("input[data-num-act]") : null;
+  var input = e.target.closest ? e.target.closest("input[data-num-act], input[data-coord-act]") : null;
   if(!input) return;
-  var clean = input.value.replace(/[^0-9]/g, "").slice(0, 2);
-  if(clean.length > 1) clean = clean.replace(/^0+(?=\d)/, "");
+  var isCoord = input.hasAttribute("data-coord-act");
+  var clean;
+  if(isCoord){
+    /* Letter first, then number, like B2. Typing 2B is tidied to B2. */
+    var raw = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var letter = raw.match(/[A-Z]/), digit = raw.match(/[0-9]/);
+    clean = letter && digit ? letter[0] + digit[0] : raw.slice(0, 1);
+  } else {
+    clean = input.value.replace(/[^0-9]/g, "").slice(0, 2);
+    if(clean.length > 1) clean = clean.replace(/^0+(?=\d)/, "");
+  }
   if(input.value !== clean) input.value = clean;
-  var st = actState(Number(input.dataset.numAct));
+  var st = actState(Number(isCoord ? input.dataset.coordAct : input.dataset.numAct));
   var idx = Number(input.dataset.idx);
-  if(st.ans.values[idx] !== clean){
-    st.ans.values[idx] = clean;
+  var store = isCoord ? st.ans.answers : st.ans.values;
+  if(store[idx] !== clean){
+    store[idx] = clean;
     clearMarksInPlace(st);
   }
   input.classList.toggle("filled", clean !== "");
 });
 document.addEventListener("focusin", function(e){
-  var input = e.target.closest ? e.target.closest("input[data-num-act]") : null;
+  var input = e.target.closest ? e.target.closest("input[data-num-act], input[data-coord-act]") : null;
   if(input && input.value) input.select();
 });
 document.addEventListener("keydown", function(e){
   if(e.key !== "Enter") return;
-  var input = e.target.closest ? e.target.closest("input[data-num-act]") : null;
+  var input = e.target.closest ? e.target.closest("input[data-num-act], input[data-coord-act]") : null;
   if(!input) return;
   e.preventDefault();
-  var inputs = Array.prototype.slice.call(document.querySelectorAll("input[data-num-act]"));
+  var inputs = Array.prototype.slice.call(document.querySelectorAll("input[data-num-act], input[data-coord-act]"));
   var pos = inputs.indexOf(input);
   if(pos >= 0 && pos < inputs.length - 1){
     inputs[pos+1].focus();
@@ -1599,20 +1980,8 @@ document.addEventListener("click", function(e){
     var li = Number(btn.dataset.idx);
     ans.on[li] = !ans.on[li];
     touch(i);
-  } else if(action === "map-cell"){
-    var q = d.questions[ans.selectedQ];
-    if(q.type === "find"){
-      ans.answers[ans.selectedQ] = Number(btn.dataset.idx);
-      touch(i);
-      var nextQ = ans.answers.indexOf(null);
-      if(nextQ !== -1) ans.selectedQ = nextQ;
-    }
-  } else if(action === "treasure-q"){
-    ans.selectedQ = Number(btn.dataset.idx);
   } else if(action === "treasure-choice"){
-    var revIdx = d.questions.findIndex(function(qq){ return qq.type === "reverse"; });
-    ans.answers[revIdx] = Number(btn.dataset.idx);
-    ans.selectedQ = revIdx;
+    ans.answers[Number(btn.dataset.qidx)] = Number(btn.dataset.idx);
     touch(i);
   } else if(action === "piece"){
     ans.selectedPiece = ans.selectedPiece === btn.dataset.id ? null : btn.dataset.id;
