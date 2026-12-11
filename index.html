@@ -1039,7 +1039,7 @@ var META = [
   {id:"code", title:"Shape Code", instruction:"Use the key to turn each shape into an arrow."},
   {id:"complete", title:"Complete the Picture", instruction:"Tap the dashed lines to make your picture match the model."},
   {id:"treasure", title:"Treasure Map", instruction:"Find each picture on the map. Type its square, like B2."},
-  {id:"build", title:"Build the Picture", instruction:"Tap a piece, then tap the place where it belongs."},
+  {id:"build", title:"Build the Picture", instruction:"Tap a piece, then tap the dashed place with the same color."},
   {id:"path", title:"Number Path", instruction:"Follow the path and type the number in each box."}
 ];
 
@@ -1116,9 +1116,8 @@ function exampleHTML(id){
       + '<polygon points="14,40 66,12 66,68" fill="#FF7A00" stroke="#333" stroke-width="3.5" stroke-linejoin="round"/></svg>'
       + '<span style="font-size:26px" aria-hidden="true">'+ARROWS.right+'</span>'
       + '<svg width="110" height="76" viewBox="0 0 110 76" aria-hidden="true">'
-      + '<polygon points="8,38 44,12 44,64" fill="#FF7A00" stroke="#2E9E00" stroke-width="4" stroke-linejoin="round"/>'
-      + '<polygon points="44,12 84,38 44,64" fill="#EFF8FE" stroke="#333" stroke-width="3" stroke-dasharray="6 5" stroke-linejoin="round"/></svg>'
-      + '<span>The orange piece goes in the orange place.</span>';
+      + '<polygon points="30,38 82,12 82,64" fill="#FF7A00" fill-opacity="0.32" stroke="#E06B00" stroke-width="4" stroke-dasharray="7 6" stroke-linejoin="round"/></svg>'
+      + '<span>The orange piece goes in the dashed orange place.</span>';
   }
   if(id === "path"){
     function box(v, given){
@@ -1567,8 +1566,10 @@ function shapeBBox(shape){
   if(shape.kind === "circle") return {x:shape.cx-shape.r, y:shape.cy-shape.r, w:shape.r*2, h:shape.r*2};
   return {x:shape.cx-shape.rx, y:shape.cy-shape.ry, w:shape.rx*2, h:shape.ry*2};
 }
-function shapeElement(shape, fill, stroke, width, dash){
-  var common = ' fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"'
+function shapeElement(shape, fill, stroke, width, dash, fillOpacity){
+  var common = ' fill="'+fill+'"'
+    + (fillOpacity !== undefined ? ' fill-opacity="'+fillOpacity+'"' : '')
+    + ' stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"'
     + (dash ? ' stroke-dasharray="7 6"' : '');
   if(shape.kind === "poly") return '<polygon points="'+shape.points+'"'+common+'/>';
   if(shape.kind === "circle") return '<circle cx="'+shape.cx+'" cy="'+shape.cy+'" r="'+shape.r+'"'+common+'/>';
@@ -1579,6 +1580,17 @@ function pieceSVG(piece){
   var vb = (bb.x-pad)+" "+(bb.y-pad)+" "+(bb.w+pad*2)+" "+(bb.h+pad*2);
   return '<svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
     + shapeElement(piece.shape, piece.color, "#333", 4, false) + '</svg>';
+}
+
+/* Dashed outline for an empty place, in the colour of the piece that
+   belongs there. Light colours (white, yellow, pale pink) are darkened
+   so the outline stays visible while keeping its hue. */
+function cueStroke(hex){
+  var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  var lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+  var f = lum > 0.85 ? 0.60 : (lum > 0.65 ? 0.72 : 0.88);
+  function ch(v){ var s = Math.round(v*f).toString(16); return s.length < 2 ? "0"+s : s; }
+  return "#"+ch(r)+ch(g)+ch(b);
 }
 
 function renderBuild(i, st, marks){
@@ -1602,8 +1614,11 @@ function renderBuild(i, st, marks){
           + '" text-anchor="middle" font-size="17" font-weight="900" fill="#333" aria-hidden="true">?</text>';
       }
     } else {
-      var emptyStroke = st.showMarks ? "#D92D20" : "#8A7B57";
-      scene += shapeElement(slot.shape, "#EFF8FE", emptyStroke, st.showMarks?5:3.5, true);
+      /* Empty place: pale tint of the target colour with a dashed outline
+         in that colour, so it is clear which piece belongs here
+         (e.g. red spot on the left wing, cyan spot on the right). */
+      var emptyStroke = st.showMarks ? "#D92D20" : cueStroke(slot.color);
+      scene += shapeElement(slot.shape, slot.color, emptyStroke, st.showMarks?5:4, true, 0.32);
     }
   });
   scene += d.decor || "";
