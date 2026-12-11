@@ -1,0 +1,1591 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>Sunday Logic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFF8E7; --card:#FFFFFF; --ink:#333333; --muted:#6B6250;
+    --line:#E7DCC3; --line-dark:#D8C69A;
+    --green:#58CC02; --green-dark:#357A00; --green-soft:#E4F7D4;
+    --blue:#1CB0F6; --blue-dark:#0B6FA4; --blue-soft:#DDF3FE;
+    --red:#FF4B4B; --red-dark:#C62828; --red-soft:#FFE3E3;
+    --yellow:#FFC800; --yellow-soft:#FFF3D6;
+    --orange:#FF9600; --purple:#A560E8;
+    --ok:#2E9E00; --bad:#D92D20;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:17px; line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; color:inherit; -webkit-tap-highlight-color:transparent}
+  button:focus-visible{outline:3px solid var(--blue-dark); outline-offset:2px}
+  button:disabled{cursor:default; opacity:.45}
+  .wrap{max-width:760px; margin:0 auto; padding:16px 16px 8px}
+
+  /* Header */
+  header{padding:6px 2px 14px}
+  .title-row{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+  h1{font-family:"Baloo 2","Nunito",system-ui,sans-serif; font-size:34px; line-height:1.05; margin:0; letter-spacing:.2px}
+  .title-dots{display:flex; gap:6px; margin-left:2px}
+  .title-dots span{width:16px; height:16px; border-radius:50%; border:2.5px solid #333}
+  .subtitle{margin:4px 0 0; color:var(--muted); font-weight:800; font-size:16px}
+  .level-row{display:flex; align-items:center; gap:10px; margin-top:14px}
+  .level-label{font-family:"Baloo 2",sans-serif; font-weight:800; font-size:18px}
+  .level-btns{display:flex; gap:8px; flex:1}
+  .level-btn{
+    flex:1; min-height:50px; border-radius:16px; border:2.5px solid var(--line-dark);
+    background:#fff; font-weight:900; font-size:17px; box-shadow:0 3px 0 var(--line-dark);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .level-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--line-dark)}
+  .level-btn.active{background:var(--blue-soft); border-color:var(--blue-dark); color:var(--blue-dark); box-shadow:0 3px 0 var(--blue-dark)}
+
+  /* Progress */
+  .progress-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 12px}
+  .progress-text{font-family:"Baloo 2",sans-serif; font-weight:800; font-size:19px}
+  .progress-level{margin-left:auto; font-weight:900; color:var(--muted)}
+  .dots{display:flex; gap:2px; margin-left:auto}
+  .dot-btn{width:36px; height:44px; border:none; background:none; padding:0; display:flex; align-items:center; justify-content:center; border-radius:12px}
+  .dot{width:17px; height:17px; border-radius:50%; background:#E3D7BC; border:2.5px solid #C9B98F; display:block}
+  .dot-btn.done .dot{background:var(--green); border-color:var(--green-dark)}
+  .dot-btn.current .dot{background:var(--blue); border-color:var(--blue-dark); box-shadow:0 0 0 3px var(--blue-soft)}
+  .results-link{min-height:44px; border:none; background:none; color:var(--blue-dark); font-weight:900; font-size:16px; padding:6px 8px; text-decoration:underline; text-underline-offset:3px}
+
+  /* Card */
+  .card{
+    background:var(--card); border:2.5px solid var(--line); border-radius:24px;
+    box-shadow:0 5px 0 var(--line); padding:20px 18px 22px; margin-bottom:14px;
+  }
+  .card-head{display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap}
+  h2{font-family:"Baloo 2","Nunito",sans-serif; font-size:28px; line-height:1.1; margin:0; flex:1; min-width:180px}
+  .score-chip{
+    background:var(--yellow-soft); border:2.5px solid var(--yellow); color:#7A5A00;
+    font-weight:900; border-radius:999px; padding:5px 14px; font-size:16px; white-space:nowrap;
+  }
+  .instruction{font-size:19px; font-weight:800; margin:8px 0 14px}
+  .example{
+    background:var(--yellow-soft); border:2.5px dashed var(--orange); border-radius:18px;
+    padding:12px 14px 14px; margin-bottom:14px;
+  }
+  .example-tag{
+    display:inline-block; background:var(--orange); color:#3D2700; font-weight:900; font-size:14px;
+    border-radius:999px; padding:2px 12px; margin-bottom:10px; letter-spacing:.4px;
+  }
+  .example-body{display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-weight:800; font-size:16px}
+  .example-body>span{flex:0 1 auto; min-width:0}
+  @media (max-width:560px){
+    .wrap{padding:12px 10px 8px}
+    .card{padding:16px 12px 18px}
+    .color-grid{gap:2px}
+    .map-grid{gap:2px}
+    .progress-text{order:1}
+    .results-link{order:2; margin-left:auto}
+    .progress-level{order:2}
+    .dots{order:3; flex-basis:100%; margin-left:0; justify-content:space-between}
+    .dot-btn{width:34px; height:40px}
+  }
+  .hint{min-height:26px; font-weight:900; color:var(--blue-dark); font-size:17px; margin:14px 0 0; text-align:center}
+  .feedback{border-radius:16px; padding:12px 16px; font-weight:900; font-size:18px; margin-top:14px; text-align:center; scroll-margin-bottom:130px}
+  .feedback.good{background:var(--green-soft); border:2.5px solid var(--green); color:#2C6600}
+  .feedback.try{background:var(--blue-soft); border:2.5px solid var(--blue); color:#084E73}
+
+  /* Bottom nav (in flow, so it never covers activity content) */
+  .bottom-nav{
+    display:flex; gap:10px; align-items:stretch;
+    background:var(--bg); border-top:2.5px solid var(--line);
+    padding:12px 2px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    margin:0 -2px;
+  }
+  .nav-btn{
+    min-height:56px; border-radius:18px; border:2.5px solid var(--line-dark); background:#fff;
+    font-weight:900; font-size:18px; padding:8px 20px; box-shadow:0 4px 0 var(--line-dark);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .nav-btn:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--line-dark)}
+  .check-btn{
+    flex:1; min-height:56px; border-radius:18px; border:2.5px solid var(--green-dark);
+    background:var(--green-dark); color:#fff; font-family:"Baloo 2",sans-serif;
+    font-weight:800; font-size:22px; letter-spacing:.4px; box-shadow:0 4px 0 #245400;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .check-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #245400}
+
+  .mark-ok{box-shadow:inset 0 0 0 4px var(--ok) !important}
+  .mark-bad{box-shadow:inset 0 0 0 4px var(--bad) !important}
+  .badge{
+    position:absolute; top:1px; right:1px; width:17px; height:17px; border-radius:50%;
+    color:#fff; font-size:11px; font-weight:900; line-height:17px; text-align:center; pointer-events:none;
+  }
+  .badge.ok{background:var(--ok)} .badge.bad{background:var(--bad)}
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+  /* 1 Color the Picture */
+  .palette{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px}
+  .swatch-wrap{display:flex; flex-direction:column; align-items:center; gap:3px}
+  .swatch{
+    width:54px; height:54px; border-radius:17px; border:3px solid #333; font-weight:900; font-size:22px;
+    box-shadow:0 3px 0 #333; transition:transform .08s ease;
+  }
+  .swatch.selected{outline:4px solid var(--blue-dark); outline-offset:2px}
+  .swatch-name{font-size:14px; font-weight:900; color:var(--muted)}
+  .color-grid{display:grid; gap:3px; width:min(100%,410px); margin:0 auto}
+  .color-cell{
+    position:relative; aspect-ratio:1; border:2px solid #B9A87F; border-radius:7px; padding:0;
+    font-weight:900; font-size:clamp(13px,4vw,19px); display:flex; align-items:center; justify-content:center;
+    min-height:0;
+  }
+  .mini-grid{display:grid; gap:2px; width:84px}
+  .mini-cell{aspect-ratio:1; border:1.5px solid #B9A87F; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900}
+
+  /* 2 Connect the Dots */
+  .chips{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:14px}
+  .chip{
+    width:44px; height:44px; border-radius:50%; border:3px solid #333; display:flex;
+    align-items:center; justify-content:center; font-weight:900; font-size:17px; position:relative;
+  }
+  .chip.next{outline:4px solid var(--blue-dark); outline-offset:2px}
+  .chip.done{opacity:.45}
+  .dots-stage{position:relative; width:min(100%,400px); aspect-ratio:1; margin:0 auto; background:#FDFBF4; border:2.5px solid var(--line); border-radius:20px}
+  .dots-stage svg{position:absolute; inset:0; width:100%; height:100%}
+  .dot-hit{
+    position:absolute; width:50px; height:50px; border-radius:50%; border:3.5px solid #333;
+    transform:translate(-50%,-50%); padding:0; box-shadow:0 3px 0 rgba(51,51,51,.55);
+  }
+  .dot-hit.tapped{outline:4px solid #fff; outline-offset:-8px}
+  .dot-hit .step-badge{
+    position:absolute; top:-9px; right:-9px; width:24px; height:24px; border-radius:50%;
+    background:#333; color:#fff; font-size:14px; font-weight:900; line-height:24px; text-align:center;
+  }
+  .dot-hit.mark-ok{border-color:var(--ok); box-shadow:0 0 0 4px var(--ok)}
+  .dot-hit.mark-bad{border-color:var(--bad); box-shadow:0 0 0 4px var(--bad)}
+  .tool-row{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap}
+  .tool-btn{
+    min-height:50px; border-radius:16px; border:2.5px solid var(--line-dark); background:#fff;
+    font-weight:900; font-size:17px; padding:8px 22px; box-shadow:0 3px 0 var(--line-dark);
+  }
+  .tool-btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--line-dark)}
+
+  /* Keypad + answer boxes (3 and 8) */
+  .keypad{display:grid; grid-template-columns:repeat(3,1fr); gap:9px; width:min(100%,290px); margin:18px auto 0}
+  .key-btn{
+    min-height:56px; border-radius:16px; border:2.5px solid var(--line-dark); background:#fff;
+    font-weight:900; font-size:24px; box-shadow:0 3px 0 var(--line-dark);
+  }
+  .key-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--line-dark)}
+  .key-btn.small{font-size:16px}
+  .answer-box{
+    position:relative; min-width:76px; min-height:58px; border-radius:16px; padding:6px 12px;
+    border:3px dashed var(--blue-dark); background:var(--blue-soft);
+    font-family:"Baloo 2",sans-serif; font-weight:800; font-size:26px; color:var(--blue-dark);
+  }
+  .answer-box.selected{outline:4px solid var(--yellow); outline-offset:1px; background:#fff}
+  .answer-box.filled{border-style:solid; background:#fff; color:var(--ink)}
+
+  /* 3 Picture Sums */
+  .key-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px}
+  .key-chip{
+    display:flex; align-items:center; gap:7px; background:#fff; border:2.5px solid var(--line-dark);
+    border-radius:16px; padding:6px 14px 6px 8px; font-weight:900; font-size:20px;
+  }
+  .baskets{display:grid; grid-template-columns:1fr; gap:12px}
+  @media (min-width:560px){ .baskets{grid-template-columns:1fr 1fr} }
+  .basket{
+    position:relative; border:2.5px solid var(--line); border-radius:20px; padding:14px;
+    background:#FDFBF4; display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  .basket.mark-ok{border-color:var(--ok)} .basket.mark-bad{border-color:var(--bad)}
+  .basket-label{font-weight:900; color:var(--muted); font-size:15px}
+  .basket-pics{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; min-height:52px; align-items:center}
+  .basket-total{font-weight:900; font-size:18px}
+
+  /* 4 Shape Code */
+  .code-seq{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:6px 0 4px}
+  .code-item{display:flex; flex-direction:column; align-items:center; gap:7px}
+  .code-answer{
+    position:relative; width:56px; height:56px; border-radius:16px; padding:0;
+    border:3px dashed var(--blue-dark); background:var(--blue-soft);
+    font-size:30px; font-weight:900; color:var(--blue-dark); line-height:1;
+  }
+  .code-answer.selected{outline:4px solid var(--yellow); outline-offset:1px; background:#fff}
+  .code-answer.filled{border-style:solid; background:#fff; color:var(--ink)}
+  .arrow-picker{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; width:min(100%,360px); margin:18px auto 0}
+  .arrow-btn{
+    min-height:62px; border-radius:18px; border:2.5px solid var(--purple); background:#F3EAFE;
+    font-size:34px; font-weight:900; color:#5B2EA6; box-shadow:0 3px 0 var(--purple); line-height:1;
+  }
+  .arrow-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--purple)}
+
+  /* 5 Complete the Picture */
+  .complete-flex{display:flex; gap:14px; align-items:flex-start}
+  .complete-col{flex:1; min-width:0}
+  .complete-label{font-family:"Baloo 2",sans-serif; font-weight:800; font-size:18px; text-align:center; margin-bottom:8px}
+  .line-stage{position:relative; width:100%; aspect-ratio:1; background:#FDFBF4; border:2.5px solid var(--line); border-radius:18px}
+  .line-stage svg{position:absolute; inset:0; width:100%; height:100%}
+  .line-hit{
+    position:absolute; height:36px; border:none; background:transparent; padding:0; border-radius:18px;
+    transform:translate(-50%,-50%);
+  }
+  .line-hit:focus-visible{outline:3px solid var(--blue-dark); outline-offset:-3px}
+
+  /* 6 Treasure Map */
+  .map-grid{display:grid; gap:3px; width:min(100%,470px); margin:0 auto}
+  .map-head{display:flex; align-items:center; justify-content:center; font-weight:900; font-size:16px; color:var(--muted); min-height:26px}
+  .map-cell{
+    position:relative; aspect-ratio:1; border:2px solid #C9DCE8; border-radius:8px; padding:0;
+    background:#EFF8FE; display:flex; align-items:center; justify-content:center; min-height:0;
+  }
+  .map-cell.alt{background:#FFFFFF}
+  .map-cell .q-badge{
+    position:absolute; top:1px; left:1px; min-width:19px; height:19px; border-radius:999px;
+    background:var(--blue-dark); color:#fff; font-size:12px; font-weight:900; line-height:19px; text-align:center; padding:0 4px;
+  }
+  .q-list{display:flex; flex-direction:column; gap:9px; margin-top:16px}
+  .q-chip{
+    display:flex; align-items:center; gap:10px; text-align:left; min-height:54px; width:100%;
+    border:2.5px solid var(--line); background:#fff; border-radius:16px; padding:8px 14px;
+    font-weight:900; font-size:17px;
+  }
+  .q-chip.current{border-color:var(--blue-dark); background:var(--blue-soft)}
+  .q-chip .q-num{
+    width:30px; height:30px; border-radius:50%; background:var(--yellow); border:2.5px solid #333;
+    display:flex; align-items:center; justify-content:center; font-size:16px; flex:none;
+  }
+  .q-chip .q-ans{margin-left:auto; color:var(--blue-dark); white-space:nowrap}
+  .choice-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px}
+  .choice-btn{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
+    min-width:78px; min-height:78px; border-radius:18px; border:2.5px solid var(--line-dark);
+    background:#fff; font-weight:900; font-size:16px; padding:8px 10px; box-shadow:0 3px 0 var(--line-dark);
+  }
+  .choice-btn.selected{border-color:var(--blue-dark); background:var(--blue-soft); outline:3px solid var(--blue)}
+
+  /* 7 Build the Picture */
+  .build-stage{position:relative; width:min(100%,470px); margin:0 auto; background:#FDFBF4; border:2.5px solid var(--line); border-radius:20px}
+  .build-stage svg{display:block; width:100%; height:auto}
+  .slot-hit{
+    position:absolute; border:none; background:transparent; padding:0; border-radius:14px;
+    transform:translate(-50%,-50%);
+  }
+  .slot-hit.ready{box-shadow:inset 0 0 0 3px rgba(11,111,164,.45)}
+  .slot-hit:focus-visible{outline:3px solid var(--blue-dark); outline-offset:-3px}
+  .tray{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:16px}
+  .piece-btn{
+    width:82px; height:82px; border-radius:18px; border:2.5px solid var(--line-dark); background:#fff;
+    padding:7px; box-shadow:0 3px 0 var(--line-dark); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  }
+  .piece-btn svg{width:52px; height:52px}
+  .piece-btn .piece-name{font-size:12px; font-weight:900; color:var(--muted); line-height:1.1}
+  .piece-btn.selected{border-color:var(--blue-dark); background:var(--blue-soft); outline:3px solid var(--blue)}
+  .tray-label{text-align:center; font-weight:900; color:var(--muted); margin:16px 0 0; font-size:15px}
+
+  /* 8 Number Path */
+  .path-meta{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:16px}
+  .meta-chip{
+    border-radius:999px; padding:6px 18px; font-weight:900; font-size:18px; border:2.5px solid #333;
+  }
+  .meta-chip.start{background:var(--blue-soft); color:var(--blue-dark); border-color:var(--blue-dark)}
+  .meta-chip.target{background:var(--yellow-soft); color:#7A5A00; border-color:var(--yellow)}
+  .path-rows{display:flex; flex-direction:column; width:min(100%,520px); margin:0 auto}
+  .path-row{display:flex; align-items:center}
+  .path-row.rtl{flex-direction:row-reverse}
+  .path-box{
+    position:relative; flex:none; width:clamp(48px,14vw,60px); height:clamp(48px,14vw,60px);
+    border-radius:16px; padding:0; display:flex; align-items:center; justify-content:center;
+    font-family:"Baloo 2",sans-serif; font-weight:800; font-size:clamp(19px,5.5vw,25px);
+  }
+  .path-box.given{background:var(--blue); border:3px solid var(--blue-dark); color:#fff}
+  .path-box.blank{border:3px dashed var(--blue-dark); background:var(--blue-soft); color:var(--blue-dark)}
+  .path-box.blank.filled{border-style:solid; background:#fff; color:var(--ink)}
+  .path-box.blank.selected{outline:4px solid var(--yellow); outline-offset:1px; background:#fff}
+  .path-box.final{border-color:var(--orange)}
+  .connector{flex:1; min-width:26px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0}
+  .connector .op{font-weight:900; font-size:16px; color:#5B2EA6; background:#F3EAFE; border:2px solid var(--purple); border-radius:999px; padding:0 8px; line-height:1.35; white-space:nowrap}
+  .connector .arr{font-size:20px; font-weight:900; color:var(--muted); line-height:1.1}
+  .turn{display:flex; align-items:center; gap:8px; height:44px}
+  .turn .op{font-weight:900; font-size:16px; color:#5B2EA6; background:#F3EAFE; border:2px solid var(--purple); border-radius:999px; padding:0 8px; line-height:1.35}
+  .turn .arr{font-size:22px; font-weight:900; color:var(--muted)}
+  .turn.right{justify-content:flex-end; padding-right:14px}
+  .turn.left{justify-content:flex-start; padding-left:14px}
+
+  /* Summary */
+  .total-hero{text-align:center; padding:8px 0 4px}
+  .total-num{font-family:"Baloo 2",sans-serif; font-size:64px; font-weight:800; line-height:1; color:var(--green-dark)}
+  .total-label{font-weight:900; color:var(--muted); font-size:17px}
+  .praise{text-align:center; font-size:20px; font-weight:900; margin:10px 0 18px}
+  .summary-list{display:flex; flex-direction:column; gap:9px}
+  .summary-row{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left; min-height:58px;
+    border:2.5px solid var(--line); background:#FDFBF4; border-radius:16px; padding:9px 14px;
+    font-weight:900; font-size:17px;
+  }
+  .summary-row .s-num{
+    width:32px; height:32px; border-radius:50%; background:var(--blue-soft); border:2.5px solid var(--blue-dark);
+    color:var(--blue-dark); display:flex; align-items:center; justify-content:center; flex:none; font-size:16px;
+  }
+  .summary-row .s-score{margin-left:auto; white-space:nowrap}
+  .s-score.good{color:var(--green-dark)} .s-score.mid{color:#9A6B00} .s-score.low{color:var(--red-dark)} .s-score.none{color:var(--muted); font-size:15px}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important}
+    .swatch.selected{transform:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="title-row">
+      <h1>Sunday Logic</h1>
+      <div class="title-dots" aria-hidden="true">
+        <span style="background:#FF2B2B"></span><span style="background:#FFD400"></span>
+        <span style="background:#00B050"></span><span style="background:#0066FF"></span>
+      </div>
+    </div>
+    <p class="subtitle">8 logic activities to play and solve</p>
+    <div class="level-row">
+      <span class="level-label" id="level-label">Level</span>
+      <div class="level-btns" id="level-btns" role="group" aria-labelledby="level-label"></div>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+"use strict";
+
+/* ---------- Shared drawing helpers ---------- */
+
+function icon(name, size){
+  size = size || 48;
+  var inner = "";
+  if(name === "apple"){
+    inner = '<path d="M24 15 C20 8 10 10 10 22 C10 34 18 42 24 42 C30 42 38 34 38 22 C38 10 28 8 24 15 Z" fill="#FF2B2B" stroke="#333" stroke-width="2.5"/>'
+      + '<path d="M24 14 C24 10 26 7 29 5" fill="none" stroke="#7A4A21" stroke-width="3" stroke-linecap="round"/>'
+      + '<ellipse cx="33" cy="8" rx="7" ry="4" fill="#00B050" stroke="#333" stroke-width="2" transform="rotate(-25 33 8)"/>';
+  } else if(name === "star"){
+    inner = '<polygon points="24,4 30,18 45,19 33,29 37,44 24,35 11,44 15,29 3,19 18,18" fill="#FFD400" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>';
+  } else if(name === "heart"){
+    inner = '<path d="M24 42 C8 30 6 18 13 11 C19 6 24 10 24 16 C24 10 29 6 35 11 C42 18 40 30 24 42 Z" fill="#FF4FA3" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>';
+  } else if(name === "moon"){
+    inner = '<path d="M34 7 A19 19 0 1 0 34 41 A20 20 0 0 1 34 7 Z" fill="#A560E8" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>';
+  } else if(name === "fish"){
+    inner = '<polygon points="31,24 45,11 45,37" fill="#FF7A00" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<ellipse cx="19" cy="24" rx="16" ry="11" fill="#0066FF" stroke="#333" stroke-width="2.5"/>'
+      + '<circle cx="13" cy="21" r="3" fill="#fff" stroke="#333" stroke-width="1.8"/><circle cx="13" cy="21" r="1.4" fill="#333"/>';
+  } else if(name === "flower"){
+    inner = '<circle cx="24" cy="11" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="36" cy="20" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="32" cy="34" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="16" cy="34" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="12" cy="20" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="24" cy="24" r="7" fill="#FFD400" stroke="#333" stroke-width="2.2"/>';
+  } else if(name === "sun"){
+    var rays = "";
+    for(var i=0;i<8;i++){
+      var a = i*Math.PI/4;
+      rays += '<line x1="'+(24+13*Math.cos(a)).toFixed(1)+'" y1="'+(24+13*Math.sin(a)).toFixed(1)
+        + '" x2="'+(24+20*Math.cos(a)).toFixed(1)+'" y2="'+(24+20*Math.sin(a)).toFixed(1)
+        + '" stroke="#FF7A00" stroke-width="4" stroke-linecap="round"/>';
+    }
+    inner = rays + '<circle cx="24" cy="24" r="11" fill="#FFD400" stroke="#333" stroke-width="2.5"/>';
+  } else if(name === "leaf"){
+    inner = '<path d="M10 38 C10 18 24 8 40 8 C40 27 29 40 12 40 C11 40 10 39 10 38 Z" fill="#00B050" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M13 37 C20 28 28 19 37 12" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"/>';
+  }
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+'</svg>';
+}
+
+function shapeSVG(shape, color, size){
+  size = size || 48;
+  var inner = "";
+  if(shape === "circle") inner = '<circle cx="24" cy="24" r="17" fill="'+color+'" stroke="#333" stroke-width="3"/>';
+  else if(shape === "square") inner = '<rect x="8" y="8" width="32" height="32" rx="4" fill="'+color+'" stroke="#333" stroke-width="3"/>';
+  else if(shape === "triangle") inner = '<polygon points="24,7 42,40 6,40" fill="'+color+'" stroke="#333" stroke-width="3" stroke-linejoin="round"/>';
+  else if(shape === "star") inner = '<polygon points="24,4 30,18 45,19 33,29 37,44 24,35 11,44 15,29 3,19 18,18" fill="'+color+'" stroke="#333" stroke-width="3" stroke-linejoin="round"/>';
+  else if(shape === "diamond") inner = '<polygon points="24,5 42,24 24,43 6,24" fill="'+color+'" stroke="#333" stroke-width="3" stroke-linejoin="round"/>';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+'</svg>';
+}
+
+var ARROWS = { left:"\u2190", right:"\u2192", up:"\u2191", down:"\u2193" };
+var ARROW_NAMES = { left:"Left arrow", right:"Right arrow", up:"Up arrow", down:"Down arrow" };
+
+/* ---------- Activity data (single source of truth for answers) ---------- */
+
+var DOT_COLORS = [
+  {name:"red", hex:"#FF2B2B", text:"#fff"},
+  {name:"orange", hex:"#FF7A00", text:"#fff"},
+  {name:"yellow", hex:"#FFD400", text:"#333"},
+  {name:"green", hex:"#00B050", text:"#fff"},
+  {name:"blue", hex:"#0066FF", text:"#fff"},
+  {name:"purple", hex:"#8A2BE2", text:"#fff"},
+  {name:"pink", hex:"#FF4FA3", text:"#fff"},
+  {name:"cyan", hex:"#00B8D9", text:"#333"},
+  {name:"lime", hex:"#7AC70C", text:"#333"},
+  {name:"brown", hex:"#A0522D", text:"#fff"}
+];
+
+var DATA = {
+1:{
+  color:{
+    palette:[
+      {name:"Blue", hex:"#0066FF", text:"#fff"},
+      {name:"Red", hex:"#FF2B2B", text:"#fff"},
+      {name:"Yellow", hex:"#FFD400", text:"#333"}
+    ],
+    rows:["111111","112211","122221","222222","233332","233332"]
+  },
+  dots:{
+    points:[[70,262],[70,142],[160,58],[250,142],[250,262],[160,262]],
+    decoys:[]
+  },
+  sums:{
+    key:{apple:2, star:3, heart:4},
+    baskets:[["apple","star","heart"],["star","star","apple"],["heart","heart","star"]],
+    reverse:null
+  },
+  code:{
+    key:[
+      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
+      {shape:"square", color:"#0066FF", colorName:"blue", arrow:"up"},
+      {shape:"triangle", color:"#FFD400", colorName:"yellow", arrow:"left"}
+    ],
+    seq:[0,1,2,1,0]
+  },
+  complete:{
+    segments:[
+      {a:[50,90], b:[50,170], kind:"present"},
+      {a:[150,90], b:[150,170], kind:"present"},
+      {a:[50,170], b:[150,170], kind:"present"},
+      {a:[50,90], b:[100,40], kind:"present"},
+      {a:[85,170], b:[85,125], kind:"present"},
+      {a:[100,40], b:[150,90], kind:"missing"},
+      {a:[115,170], b:[115,125], kind:"missing"},
+      {a:[85,125], b:[115,125], kind:"missing"}
+    ]
+  },
+  treasure:{
+    size:5,
+    items:[
+      {name:"star", col:1, row:1},
+      {name:"heart", col:3, row:0},
+      {name:"apple", col:0, row:3},
+      {name:"moon", col:4, row:4}
+    ],
+    questions:[{type:"find", item:0},{type:"find", item:2},{type:"find", item:3},{type:"find", item:1}]
+  },
+  build:{
+    viewBox:[300,220],
+    slots:[
+      {id:"tail", name:"Tail", color:"#FF7A00", shape:{kind:"poly", points:"20,110 88,52 88,168"}},
+      {id:"body", name:"Body", color:"#0066FF", shape:{kind:"poly", points:"88,52 192,34 192,186 88,168"}},
+      {id:"head", name:"Head", color:"#FFD400", shape:{kind:"poly", points:"192,34 282,110 192,186"}},
+      {id:"fin", name:"Fin", color:"#00B050", shape:{kind:"poly", points:"122,112 168,72 168,152"}}
+    ],
+    decoys:[],
+    tray:["head","tail","fin","body"],
+    decor:'<circle cx="232" cy="92" r="8" fill="#333"/><circle cx="235" cy="89" r="2.6" fill="#fff"/>'
+  },
+  path:{
+    start:6,
+    ops:[["+",5],["-",3],["+",7],["-",4],["+",9],["-",6],["+",8],["-",5]]
+  }
+},
+2:{
+  color:{
+    palette:[
+      {name:"Blue", hex:"#0066FF", text:"#fff"},
+      {name:"Red", hex:"#FF2B2B", text:"#fff"},
+      {name:"Yellow", hex:"#FFD400", text:"#333"},
+      {name:"Orange", hex:"#FF7A00", text:"#fff"}
+    ],
+    rows:["11122111","11133111","11133111","11133111","11233211","11233211","11122111","11144111"]
+  },
+  dots:{
+    points:[[160,38],[212,112],[252,232],[198,208],[122,208],[68,232],[108,112],[160,142]],
+    decoys:[]
+  },
+  sums:{
+    key:{apple:4, star:6, heart:3, moon:8},
+    baskets:[["apple","star","heart"],["moon","apple","star","heart"],["star","star","moon"],["heart","heart","apple","moon"]],
+    reverse:null
+  },
+  code:{
+    key:[
+      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
+      {shape:"square", color:"#0066FF", colorName:"blue", arrow:"up"},
+      {shape:"triangle", color:"#FFD400", colorName:"yellow", arrow:"left"},
+      {shape:"star", color:"#00B050", colorName:"green", arrow:"down"}
+    ],
+    seq:[3,0,1,2,0,3,1]
+  },
+  complete:{
+    segments:[
+      {a:[60,160], b:[140,160], kind:"present"},
+      {a:[40,130], b:[60,160], kind:"present"},
+      {a:[40,130], b:[160,130], kind:"present"},
+      {a:[100,50], b:[55,120], kind:"missing"},
+      {a:[55,120], b:[100,120], kind:"present"},
+      {a:[100,60], b:[145,120], kind:"present"},
+      {a:[100,120], b:[145,120], kind:"missing"},
+      {a:[100,130], b:[100,40], kind:"missing"},
+      {a:[140,160], b:[160,130], kind:"missing"},
+      {a:[100,40], b:[130,50], kind:"missing"},
+      {a:[130,50], b:[100,60], kind:"present"},
+      {a:[40,130], b:[100,40], kind:"decoy"},
+      {a:[160,130], b:[100,40], kind:"decoy"}
+    ]
+  },
+  treasure:{
+    size:7,
+    items:[
+      {name:"star", col:5, row:1},
+      {name:"heart", col:1, row:2},
+      {name:"apple", col:3, row:5},
+      {name:"moon", col:0, row:0},
+      {name:"fish", col:6, row:4},
+      {name:"flower", col:2, row:6}
+    ],
+    questions:[{type:"find",item:3},{type:"find",item:0},{type:"find",item:4},{type:"find",item:1},{type:"find",item:5},{type:"find",item:2}]
+  },
+  build:{
+    viewBox:[320,240],
+    slots:[
+      {id:"sailBig", name:"Big sail", color:"#FFD400", shape:{kind:"poly", points:"150,42 150,152 68,152"}},
+      {id:"sailSmall", name:"Small sail", color:"#00B050", shape:{kind:"poly", points:"170,62 170,152 242,152"}},
+      {id:"hullLeft", name:"Left hull", color:"#0066FF", shape:{kind:"poly", points:"42,166 160,166 138,216 68,216"}},
+      {id:"hullRight", name:"Right hull", color:"#8A2BE2", shape:{kind:"poly", points:"160,166 278,166 252,216 138,216"}},
+      {id:"mast", name:"Mast", color:"#A0522D", shape:{kind:"poly", points:"152,18 168,18 168,166 152,166"}},
+      {id:"flag", name:"Flag", color:"#FF2B2B", shape:{kind:"poly", points:"168,18 214,34 168,50"}}
+    ],
+    decoys:[],
+    tray:["flag","hullRight","sailBig","mast","hullLeft","sailSmall"],
+    decor:'<path d="M10 228 q18 -12 36 0 q18 12 36 0 q18 -12 36 0 q18 12 36 0 q18 -12 36 0 q18 12 36 0 q18 -12 36 0 q18 12 36 0" fill="none" stroke="#1CB0F6" stroke-width="5" stroke-linecap="round"/>'
+  },
+  path:{
+    start:14,
+    ops:[["+",12],["-",7],["+",9],["-",11],["+",12],["-",5],["+",8],["-",12],["+",11],["-",6],["+",10],["-",9]]
+  }
+},
+3:{
+  color:{
+    palette:[
+      {name:"Blue", hex:"#0066FF", text:"#fff"},
+      {name:"Purple", hex:"#8A2BE2", text:"#fff"},
+      {name:"Red", hex:"#FF2B2B", text:"#fff"},
+      {name:"Yellow", hex:"#FFD400", text:"#333"},
+      {name:"Green", hex:"#00B050", text:"#fff"}
+    ],
+    rows:["1113113111","1122442211","1223443221","1222442221","1112442111","1122442211","1223443221","1222442221","1112442111","5555555555"]
+  },
+  dots:{
+    points:[[58,272],[58,92],[112,92],[112,152],[160,72],[208,152],[208,92],[262,92],[262,272],[160,272]],
+    decoys:[{point:[160,192], name:"black", hex:"#222222", text:"#fff"},{point:[112,222], name:"gray", hex:"#9AA0A6", text:"#fff"}]
+  },
+  sums:{
+    key:{apple:7, star:5, moon:12, heart:null},
+    baskets:[["moon","star","apple"],["star","star","moon","apple"],["apple","apple","moon"],["heart","apple","star"]],
+    reverse:{basket:3, unknown:"heart", total:21}
+  },
+  code:{
+    key:[
+      {shape:"circle", color:"#FF2B2B", colorName:"red", arrow:"right"},
+      {shape:"circle", color:"#0066FF", colorName:"blue", arrow:"left"},
+      {shape:"triangle", color:"#FFD400", colorName:"yellow", arrow:"up"},
+      {shape:"triangle", color:"#00B050", colorName:"green", arrow:"down"},
+      {shape:"square", color:"#8A2BE2", colorName:"purple", arrow:"right"}
+    ],
+    seq:[0,2,1,4,3,1,0,3,2]
+  },
+  complete:{
+    segments:[
+      {a:[20,100], b:[100,20], kind:"present"},
+      {a:[180,100], b:[100,180], kind:"present"},
+      {a:[100,60], b:[140,100], kind:"present"},
+      {a:[60,100], b:[100,140], kind:"present"},
+      {a:[140,100], b:[180,100], kind:"present"},
+      {a:[100,20], b:[180,100], kind:"missing"},
+      {a:[20,100], b:[100,180], kind:"missing"},
+      {a:[60,100], b:[100,60], kind:"missing"},
+      {a:[140,100], b:[100,140], kind:"missing"},
+      {a:[100,20], b:[100,60], kind:"missing"},
+      {a:[100,140], b:[100,180], kind:"missing"},
+      {a:[20,100], b:[60,100], kind:"missing"},
+      {a:[100,20], b:[140,100], kind:"decoy"},
+      {a:[60,100], b:[100,180], kind:"decoy"},
+      {a:[20,100], b:[100,60], kind:"decoy"}
+    ]
+  },
+  treasure:{
+    size:9,
+    items:[
+      {name:"star", col:7, row:1},
+      {name:"heart", col:2, row:2},
+      {name:"apple", col:5, row:7},
+      {name:"moon", col:0, row:5},
+      {name:"fish", col:2, row:3},
+      {name:"flower", col:8, row:8},
+      {name:"sun", col:4, row:0},
+      {name:"leaf", col:1, row:7}
+    ],
+    questions:[
+      {type:"find",item:6},{type:"find",item:0},{type:"find",item:7},{type:"find",item:1},
+      {type:"find",item:3},{type:"find",item:2},{type:"find",item:5},
+      {type:"reverse", col:2, row:3, choices:[4,0,2,3]}
+    ]
+  },
+  build:{
+    viewBox:[320,240],
+    slots:[
+      {id:"wingLU", name:"Top left wing", color:"#8A2BE2", shape:{kind:"poly", points:"158,108 72,38 34,74 58,128 158,132"}},
+      {id:"wingRU", name:"Top right wing", color:"#FF4FA3", shape:{kind:"poly", points:"162,108 248,38 286,74 262,128 162,132"}},
+      {id:"wingLL", name:"Low left wing", color:"#0066FF", shape:{kind:"poly", points:"158,136 64,136 42,186 90,218 158,182"}},
+      {id:"wingRL", name:"Low right wing", color:"#00B050", shape:{kind:"poly", points:"162,136 256,136 278,186 230,218 162,182"}},
+      {id:"body", name:"Body", color:"#FF7A00", shape:{kind:"ellipse", cx:160, cy:148, rx:17, ry:64}},
+      {id:"head", name:"Head", color:"#FFD400", shape:{kind:"circle", cx:160, cy:60, r:25}},
+      {id:"spotL", name:"Red spot", color:"#FF2B2B", shape:{kind:"circle", cx:96, cy:88, r:19}},
+      {id:"spotR", name:"Cyan spot", color:"#00B8D9", shape:{kind:"circle", cx:224, cy:88, r:19}}
+    ],
+    decoys:[
+      {id:"decoyStar", name:"Star", color:"#FF7A00", shape:{kind:"poly", points:"40,4 49,29 76,30 55,46 62,72 40,57 18,72 25,46 4,30 31,29"}},
+      {id:"decoySquare", name:"Square", color:"#FF2B2B", shape:{kind:"poly", points:"10,10 70,10 70,70 10,70"}}
+    ],
+    tray:["spotR","wingLL","decoyStar","head","wingRU","body","wingRL","decoySquare","spotL","wingLU"],
+    decor:'<path d="M150 42 Q128 18 108 14" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/><path d="M170 42 Q192 18 212 14" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round"/><circle cx="106" cy="14" r="6" fill="#FF2B2B" stroke="#333" stroke-width="2.5"/><circle cx="214" cy="14" r="6" fill="#FF2B2B" stroke="#333" stroke-width="2.5"/>'
+  },
+  path:{
+    start:7,
+    ops:[["+",8],["x",2],["-",12],["+",14],["-",9],["x",2],["-",17],["+",12],["-",15],["x",2],["-",19],["+",16],["-",11],["+",13],["-",18],["x",2]]
+  }
+}
+};
+
+var META = [
+  {id:"color", title:"Color the Picture", instruction:"Tap a color, then paint each square by its number."},
+  {id:"dots", title:"Connect the Dots", instruction:"Tap the dots in the color order to draw the picture."},
+  {id:"sums", title:"Picture Sums", instruction:"Add the pictures in each basket and type the total."},
+  {id:"code", title:"Shape Code", instruction:"Use the key to turn each shape into an arrow."},
+  {id:"complete", title:"Complete the Picture", instruction:"Tap the dashed lines to make your picture match the model."},
+  {id:"treasure", title:"Treasure Map", instruction:"Find each picture and tap its square on the map."},
+  {id:"build", title:"Build the Picture", instruction:"Tap a piece, then tap the place where it belongs."},
+  {id:"path", title:"Number Path", instruction:"Follow the path and type the number in each box."}
+];
+
+/* ---------- Examples ---------- */
+
+function exampleHTML(id){
+  if(id === "color"){
+    var pal = DATA[level].color.palette;
+    var cells = [1,2,1, 2,1,2, 1,2,1];
+    var g = cells.map(function(n){
+      var p = pal[n-1];
+      return '<span class="mini-cell" style="background:'+p.hex+';color:'+p.text+'">'+n+'</span>';
+    }).join("");
+    return '<div class="mini-grid" style="grid-template-columns:repeat(3,1fr)" aria-hidden="true">'+g+'</div>'
+      + '<span style="flex:1;min-width:150px">1 is '+pal[0].name.toLowerCase()+'.<br>2 is '+pal[1].name.toLowerCase()
+      + '.<br>Paint every square with its color.</span>';
+  }
+  if(id === "dots"){
+    return '<span aria-hidden="true" style="display:flex;gap:6px;align-items:center">'
+      + '<span class="chip" style="background:#FF2B2B;color:#fff;width:38px;height:38px">1</span>'
+      + '<span class="chip" style="background:#0066FF;color:#fff;width:38px;height:38px">2</span>'
+      + '<span class="chip" style="background:#00B050;color:#fff;width:38px;height:38px">3</span></span>'
+      + '<svg width="110" height="76" viewBox="0 0 110 76" aria-hidden="true">'
+      + '<polyline points="18,58 55,18 92,58" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<circle cx="18" cy="58" r="13" fill="#FF2B2B" stroke="#333" stroke-width="3"/>'
+      + '<circle cx="55" cy="18" r="13" fill="#0066FF" stroke="#333" stroke-width="3"/>'
+      + '<circle cx="92" cy="58" r="13" fill="#00B050" stroke="#333" stroke-width="3"/></svg>'
+      + '<span>Tap red, then blue, then green.</span>';
+  }
+  if(id === "sums"){
+    return '<span style="display:flex;align-items:center;gap:6px">'+icon("star",40)+' = 2</span>'
+      + '<span style="display:flex;align-items:center;gap:6px">'+icon("apple",40)+' = 3</span>'
+      + '<span style="display:flex;align-items:center;gap:4px">'+icon("star",40)+icon("apple",40)+icon("star",40)
+      + '<span style="font-size:22px">&nbsp;= 7</span></span>';
+  }
+  if(id === "code"){
+    return '<span style="display:flex;align-items:center;gap:6px">'+shapeSVG("circle","#FF2B2B",42)
+      + '<span style="font-size:28px">'+ARROWS.right+'</span></span>'
+      + '<span style="display:flex;align-items:center;gap:6px">'+shapeSVG("square","#0066FF",42)
+      + '<span style="font-size:28px">'+ARROWS.up+'</span></span>'
+      + '<span>Red circle, blue square<br>becomes '+ARROWS.right+' '+ARROWS.up+'</span>';
+  }
+  if(id === "complete"){
+    function mini(dashed){
+      var diag = dashed
+        ? '<line x1="12" y1="62" x2="62" y2="12" stroke="#2E9E00" stroke-width="5" stroke-linecap="round"/>'
+        : '<line x1="12" y1="62" x2="62" y2="12" stroke="#1A4D8F" stroke-width="5" stroke-linecap="round"/>';
+      return '<svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">'
+        + '<rect x="12" y="12" width="50" height="50" fill="none" stroke="#1A4D8F" stroke-width="5"/>'+diag+'</svg>';
+    }
+    return '<span style="text-align:center">'+mini(false)+'<br>Model</span>'
+      + '<span style="font-size:26px" aria-hidden="true">'+ARROWS.right+'</span>'
+      + '<span style="text-align:center">'+mini(true)+'<br>Yours</span>'
+      + '<span>Tap a dashed line to make it solid.</span>';
+  }
+  if(id === "treasure"){
+    var cells = "";
+    var letters = ["A","B","C"];
+    cells += '<span></span>' + letters.map(function(l){ return '<span style="text-align:center;font-weight:900;color:var(--muted)">'+l+'</span>'; }).join("");
+    for(var r=0;r<3;r++){
+      cells += '<span style="display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--muted)">'+(r+1)+'</span>';
+      for(var c=0;c<3;c++){
+        var isStar = (c===1 && r===1);
+        cells += '<span class="mini-cell" style="background:'+(isStar?"#E4F7D4":"#EFF8FE")
+          + (isStar?';box-shadow:inset 0 0 0 3px #2E9E00':'')+'">'
+          + (isStar?icon("star",26):"") + '</span>';
+      }
+    }
+    return '<div style="display:grid;grid-template-columns:20px repeat(3,36px);gap:2px" aria-hidden="true">'+cells+'</div>'
+      + '<span>Where is the star?<br>The star is at <b>B2</b>.</span>';
+  }
+  if(id === "build"){
+    return '<svg width="66" height="66" viewBox="0 0 80 80" aria-hidden="true">'
+      + '<polygon points="14,40 66,12 66,68" fill="#FF7A00" stroke="#333" stroke-width="3.5" stroke-linejoin="round"/></svg>'
+      + '<span style="font-size:26px" aria-hidden="true">'+ARROWS.right+'</span>'
+      + '<svg width="110" height="76" viewBox="0 0 110 76" aria-hidden="true">'
+      + '<polygon points="8,38 44,12 44,64" fill="#FF7A00" stroke="#2E9E00" stroke-width="4" stroke-linejoin="round"/>'
+      + '<polygon points="44,12 84,38 44,64" fill="#EFF8FE" stroke="#333" stroke-width="3" stroke-dasharray="6 5" stroke-linejoin="round"/></svg>'
+      + '<span>The orange piece goes in the orange place.</span>';
+  }
+  if(id === "path"){
+    function box(v, given){
+      return '<span style="display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:13px;'
+        + (given ? 'background:var(--blue);border:3px solid var(--blue-dark);color:#fff'
+                 : 'background:#fff;border:3px solid var(--blue-dark)')
+        + ';font-family:\'Baloo 2\',sans-serif;font-weight:800;font-size:22px">'+v+'</span>';
+    }
+    return '<span style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">'
+      + box(3,true) + '<span>+4 '+ARROWS.right+'</span>' + box(7,false)
+      + '<span>-2 '+ARROWS.right+'</span>' + box(5,false) + '</span>'
+      + '<span>Start at 3. Add 4 to get 7.</span>';
+  }
+  return "";
+}
+
+/* ---------- State ---------- */
+
+function freshAnswer(id, level){
+  var d = DATA[level][id];
+  if(id === "color") return {selected:1, fills:new Array(d.rows.length*d.rows[0].length).fill(0)};
+  if(id === "dots") return {path:[]};
+  if(id === "sums") return {values:d.baskets.map(function(){return "";}), selected:0};
+  if(id === "code") return {values:d.seq.map(function(){return null;}), selected:0};
+  if(id === "complete") return {on:d.segments.filter(function(s){return s.kind!=="present";}).map(function(){return false;})};
+  if(id === "treasure") return {answers:d.questions.map(function(){return null;}), selectedQ:0};
+  if(id === "build") return {placed:{}, selectedPiece:null};
+  if(id === "path") return {values:d.ops.map(function(){return "";}), selected:0};
+  return {};
+}
+function freshLevel(level){
+  return {
+    screen:0,
+    acts:META.map(function(m){
+      return {ans:freshAnswer(m.id, level), firstScore:null, lastScore:null, showMarks:false};
+    })
+  };
+}
+var level = 2;
+var levels = {1:freshLevel(1), 2:freshLevel(2), 3:freshLevel(3)};
+function L(){ return levels[level]; }
+function actState(i){ return L().acts[i]; }
+
+/* ---------- Scoring (answers computed from DATA) ---------- */
+
+function basketExpected(d, i){
+  if(d.reverse && d.reverse.basket === i){
+    var known = 0;
+    d.baskets[i].forEach(function(name){
+      if(name !== d.reverse.unknown) known += d.key[name];
+    });
+    return d.reverse.total - known;
+  }
+  var sum = 0;
+  d.baskets[i].forEach(function(name){ sum += d.key[name]; });
+  return sum;
+}
+function pathValues(d){
+  var vals = [], cur = d.start;
+  d.ops.forEach(function(op){
+    if(op[0] === "+") cur += op[1];
+    else if(op[0] === "-") cur -= op[1];
+    else cur *= op[1];
+    vals.push(cur);
+  });
+  return vals;
+}
+function coordName(col, row){ return "ABCDEFGHI"[col] + (row+1); }
+
+function scoreActivity(i){
+  var id = META[i].id, d = DATA[level][id], ans = actState(i).ans;
+  var marks, correct = 0, total = 0;
+  if(id === "color"){
+    marks = [];
+    d.rows.forEach(function(row, r){
+      row.split("").forEach(function(ch, c){
+        var ok = ans.fills[r*row.length+c] === Number(ch);
+        marks.push(ok); total++; if(ok) correct++;
+      });
+    });
+  } else if(id === "dots"){
+    var n = d.points.length;
+    var conn = [], dotPos = [];
+    for(var k=0;k<n-1;k++){
+      var okc = ans.path[k] === k && ans.path[k+1] === k+1;
+      conn.push(okc); total++; if(okc) correct++;
+    }
+    ans.path.forEach(function(dotId, pos){ dotPos.push(dotId === pos); });
+    marks = {conn:conn, dotPos:dotPos};
+  } else if(id === "sums"){
+    marks = d.baskets.map(function(_, bi){
+      var ok = ans.values[bi] !== "" && Number(ans.values[bi]) === basketExpected(d, bi);
+      total++; if(ok) correct++;
+      return ok;
+    });
+  } else if(id === "code"){
+    marks = d.seq.map(function(keyIdx, pos){
+      var ok = ans.values[pos] === d.key[keyIdx].arrow;
+      total++; if(ok) correct++;
+      return ok;
+    });
+  } else if(id === "complete"){
+    var cand = d.segments.filter(function(s){ return s.kind !== "present"; });
+    marks = cand.map(function(seg, ci){
+      if(seg.kind === "missing"){
+        total++;
+        if(ans.on[ci] === true) correct++;
+        return ans.on[ci] === true;
+      }
+      /* Decoy lines earn no credit for staying off; turning one on costs a point. */
+      if(ans.on[ci] === true) correct--;
+      return ans.on[ci] === false;
+    });
+    if(correct < 0) correct = 0;
+  } else if(id === "treasure"){
+    marks = d.questions.map(function(q, qi){
+      var ok;
+      if(q.type === "find"){
+        var item = d.items[q.item];
+        ok = ans.answers[qi] === item.row*d.size + item.col;
+      } else {
+        var target = d.items.filter(function(it){ return it.col===q.col && it.row===q.row; })[0];
+        ok = target && ans.answers[qi] === d.items.indexOf(target);
+      }
+      total++; if(ok) correct++;
+      return ok;
+    });
+  } else if(id === "build"){
+    marks = d.slots.map(function(slot){
+      var ok = ans.placed[slot.id] === slot.id;
+      total++; if(ok) correct++;
+      return ok;
+    });
+  } else if(id === "path"){
+    var vals = pathValues(d);
+    marks = vals.map(function(v, vi){
+      var ok = ans.values[vi] !== "" && Number(ans.values[vi]) === v;
+      total++; if(ok) correct++;
+      return ok;
+    });
+  }
+  return {correct:correct, total:total, percent: total ? Math.round(correct/total*100) : 0, marks:marks};
+}
+
+/* ---------- Activity renderers ---------- */
+
+function badge(ok){
+  return '<span class="badge '+(ok?"ok":"bad")+'" aria-hidden="true">'+(ok?"\u2713":"\u2715")+'</span>';
+}
+function keypadHTML(actIdx){
+  var keys = ["1","2","3","4","5","6","7","8","9","clear","0","back"];
+  return '<div class="keypad" role="group" aria-label="Number keypad">' + keys.map(function(k){
+    if(k === "clear") return '<button type="button" class="key-btn small" data-action="key" data-act="'+actIdx+'" data-key="clear" data-fid="key-clear-'+actIdx+'">Clear</button>';
+    if(k === "back") return '<button type="button" class="key-btn" data-action="key" data-act="'+actIdx+'" data-key="back" data-fid="key-back-'+actIdx+'" aria-label="Delete last number">\u232B</button>';
+    return '<button type="button" class="key-btn" data-action="key" data-act="'+actIdx+'" data-key="'+k+'" data-fid="key-'+k+'-'+actIdx+'">'+k+'</button>';
+  }).join("") + '</div>';
+}
+
+function renderColor(i, st, marks){
+  var d = DATA[level].color, ans = st.ans;
+  var cols = d.rows[0].length;
+  var palette = d.palette.map(function(p, pi){
+    var num = pi+1;
+    return '<span class="swatch-wrap"><button type="button" class="swatch'+(ans.selected===num?" selected":"")
+      + '" style="background:'+p.hex+';color:'+p.text+'" data-action="palette" data-color="'+num
+      + '" data-fid="palette-'+num+'" aria-pressed="'+(ans.selected===num)+'" aria-label="Color '+num+', '+p.name+'">'+num+'</button>'
+      + '<span class="swatch-name">'+p.name+'</span></span>';
+  }).join("");
+  palette += '<span class="swatch-wrap"><button type="button" class="swatch'+(ans.selected===0?" selected":"")
+    + '" style="background:#fff;color:#C62828" data-action="palette" data-color="0" data-fid="palette-0" aria-pressed="'
+    + (ans.selected===0)+'" aria-label="Eraser">\u2715</button><span class="swatch-name">Erase</span></span>';
+
+  var cells = "";
+  d.rows.forEach(function(row, r){
+    row.split("").forEach(function(ch, c){
+      var idx = r*cols+c, fill = ans.fills[idx];
+      var bg = fill ? d.palette[fill-1].hex : "#FFFFFF";
+      var fg = fill ? d.palette[fill-1].text : "#8A7B57";
+      var markCls = st.showMarks ? (marks[idx] ? " mark-ok" : " mark-bad") : "";
+      cells += '<button type="button" class="color-cell'+markCls+'" style="background:'+bg+';color:'+fg
+        + '" data-action="cell" data-idx="'+idx+'" data-fid="cell-'+idx
+        + '" aria-label="Row '+(r+1)+' column '+(c+1)+', number '+ch
+        + (fill ? ", painted "+d.palette[fill-1].name : ", not painted")+'">'
+        + ch + (st.showMarks ? badge(marks[idx]) : "") + '</button>';
+    });
+  });
+  var selName = ans.selected === 0 ? "the eraser" : d.palette[ans.selected-1].name.toLowerCase()+" (number "+ans.selected+")";
+  return '<div class="palette" role="group" aria-label="Colors">'+palette+'</div>'
+    + '<div class="color-grid" style="grid-template-columns:repeat('+cols+',1fr)">'+cells+'</div>'
+    + '<p class="hint" aria-live="polite">You picked '+selName+'. Tap the squares with that number.</p>';
+}
+
+function renderDots(i, st, marks){
+  var d = DATA[level].dots, ans = st.ans;
+  var allDots = d.points.map(function(p, idx){
+    return {point:p, name:DOT_COLORS[idx].name, hex:DOT_COLORS[idx].hex, text:DOT_COLORS[idx].text, decoy:false};
+  }).concat(d.decoys.map(function(dc){
+    return {point:dc.point, name:dc.name, hex:dc.hex, text:dc.text, decoy:true};
+  }));
+
+  var chips = d.points.map(function(_, idx){
+    var c = DOT_COLORS[idx];
+    var cls = idx < ans.path.length ? " done" : (idx === ans.path.length ? " next" : "");
+    return '<span class="chip'+cls+'" style="background:'+c.hex+';color:'+c.text+'" aria-hidden="true">'+(idx+1)+'</span>';
+  }).join("");
+  var orderNames = d.points.map(function(_, idx){ return DOT_COLORS[idx].name; }).join(", ");
+
+  var lines = "";
+  for(var k=0;k<ans.path.length-1;k++){
+    var a = allDots[ans.path[k]].point, b = allDots[ans.path[k+1]].point;
+    var stroke = "#333333", w = 5;
+    if(st.showMarks){ stroke = marks.conn[k] ? "#2E9E00" : "#D92D20"; w = 7; }
+    lines += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]
+      + '" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  }
+  var buttons = allDots.map(function(dot, idx){
+    var pos = ans.path.indexOf(idx);
+    var tapped = pos !== -1;
+    var markCls = "";
+    if(st.showMarks && tapped) markCls = marks.dotPos[pos] ? " mark-ok" : " mark-bad";
+    return '<button type="button" class="dot-hit'+(tapped?" tapped":"")+markCls
+      + '" style="left:'+(dot.point[0]/320*100)+'%;top:'+(dot.point[1]/320*100)+'%;background:'+dot.hex
+      + '" data-action="dot" data-idx="'+idx+'" data-fid="dot-'+idx
+      + '" aria-label="'+dot.name+' dot'+(tapped ? ", tapped step "+(pos+1) : "")+'">'
+      + (tapped ? '<span class="step-badge">'+(pos+1)+'</span>' : "") + '</button>';
+  }).join("");
+
+  var hint;
+  if(ans.path.length >= d.points.length) hint = "All dots tapped. Press Check to see your picture.";
+  else hint = "Next, tap the " + DOT_COLORS[ans.path.length].name + " dot. (" + ans.path.length + " of " + d.points.length + " tapped)";
+
+  return '<div class="chips"><span class="sr-only">Tap in this order: '+orderNames+'.</span>'+chips+'</div>'
+    + '<div class="dots-stage"><svg viewBox="0 0 320 320" aria-hidden="true">'+lines+'</svg>'+buttons+'</div>'
+    + '<p class="hint" aria-live="polite">'+hint+'</p>'
+    + '<div class="tool-row">'
+    + '<button type="button" class="tool-btn" data-action="undo" data-fid="undo" '+(ans.path.length?"":"disabled")+'>Undo</button>'
+    + '<button type="button" class="tool-btn" data-action="clear-path" data-fid="clear-path" '+(ans.path.length?"":"disabled")+'>Start Over</button>'
+    + '</div>';
+}
+
+function renderSums(i, st, marks){
+  var d = DATA[level].sums, ans = st.ans;
+  var keyChips = Object.keys(d.key).map(function(name){
+    var v = d.key[name];
+    return '<span class="key-chip">'+icon(name,40)+'<span>= '+(v===null?"?":v)+'</span></span>';
+  }).join("");
+
+  var baskets = d.baskets.map(function(pics, bi){
+    var isReverse = d.reverse && d.reverse.basket === bi;
+    var markCls = st.showMarks ? (marks[bi] ? " mark-ok" : " mark-bad") : "";
+    var label = isReverse
+      ? "Basket "+(bi+1)+": the total is "+d.reverse.total+". Find the "+d.reverse.unknown+"."
+      : "Basket "+(bi+1);
+    var picsHTML = pics.map(function(name){ return icon(name,50); }).join("");
+    var val = ans.values[bi];
+    return '<div class="basket'+markCls+'">'
+      + (st.showMarks ? badge(marks[bi]) : "")
+      + '<span class="basket-label">'+label+'</span>'
+      + '<span class="basket-pics" aria-label="Pictures: '+pics.join(", ")+'">'+picsHTML+'</span>'
+      + (isReverse
+          ? '<span class="basket-total" style="display:flex;align-items:center;gap:6px">'+icon(d.reverse.unknown,34)+' = ?</span>'
+          : '<span class="basket-total">Total = ?</span>')
+      + '<button type="button" class="answer-box'+(ans.selected===bi?" selected":"")+(val!==""?" filled":"")
+      + '" data-action="select-input" data-act="'+i+'" data-idx="'+bi+'" data-fid="sum-input-'+bi
+      + '" aria-label="Answer for basket '+(bi+1)+(val!==""?", "+val:", empty")+'">'+(val===""?"?":val)+'</button>'
+      + '</div>';
+  }).join("");
+
+  return '<div class="key-row" aria-label="Picture values">'+keyChips+'</div>'
+    + '<div class="baskets">'+baskets+'</div>'
+    + '<p class="hint" aria-live="polite">Tap a basket answer, then type with the keypad. Basket '+(ans.selected+1)+' is picked.</p>'
+    + keypadHTML(i);
+}
+
+function renderCode(i, st, marks){
+  var d = DATA[level].code, ans = st.ans;
+  var keyChips = d.key.map(function(k){
+    return '<span class="key-chip">'+shapeSVG(k.shape, k.color, 40)
+      + '<span aria-label="means '+ARROW_NAMES[k.arrow]+'">= '+ARROWS[k.arrow]+'</span></span>';
+  }).join("");
+  var seq = d.seq.map(function(keyIdx, pos){
+    var k = d.key[keyIdx];
+    var val = ans.values[pos];
+    var markCls = st.showMarks ? (marks[pos] ? " mark-ok" : " mark-bad") : "";
+    return '<span class="code-item">'+shapeSVG(k.shape, k.color, 52)
+      + '<button type="button" class="code-answer'+(ans.selected===pos?" selected":"")+(val?" filled":"")+markCls
+      + '" data-action="shape-pos" data-idx="'+pos+'" data-fid="code-pos-'+pos
+      + '" aria-label="Box '+(pos+1)+' for the '+k.colorName+' '+k.shape+(val?", "+ARROW_NAMES[val]:", empty")+'">'
+      + (val ? ARROWS[val] : "?") + (st.showMarks ? badge(marks[pos]) : "") + '</button></span>';
+  }).join("");
+  var picker = ["left","up","down","right"].map(function(dir){
+    return '<button type="button" class="arrow-btn" data-action="arrow" data-dir="'+dir
+      + '" data-fid="arrow-'+dir+'" aria-label="'+ARROW_NAMES[dir]+'">'+ARROWS[dir]+'</button>';
+  }).join("");
+  return '<div class="key-row" aria-label="Shape key">'+keyChips+'</div>'
+    + '<div class="code-seq">'+seq+'</div>'
+    + '<p class="hint" aria-live="polite">Box '+(ans.selected+1)+' is picked. Tap an arrow for it.</p>'
+    + '<div class="arrow-picker" role="group" aria-label="Arrows">'+picker+'</div>';
+}
+
+function segLine(seg, stroke, width, dash){
+  return '<line x1="'+seg.a[0]+'" y1="'+seg.a[1]+'" x2="'+seg.b[0]+'" y2="'+seg.b[1]
+    + '" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round"'
+    + (dash ? ' stroke-dasharray="7 6"' : '') + '/>';
+}
+function renderComplete(i, st, marks){
+  var d = DATA[level].complete, ans = st.ans;
+  var modelSegs = d.segments.filter(function(s){ return s.kind !== "decoy"; });
+  var candSegs = d.segments.filter(function(s){ return s.kind !== "present"; });
+  var modelSVG = modelSegs.map(function(s){ return segLine(s, "#1A4D8F", 5, false); }).join("");
+
+  var workLines = d.segments.filter(function(s){ return s.kind === "present"; })
+    .map(function(s){ return segLine(s, "#1A4D8F", 5, false); }).join("");
+  candSegs.forEach(function(seg, ci){
+    var on = ans.on[ci];
+    if(st.showMarks){
+      if(seg.kind === "missing" && on) workLines += segLine(seg, "#2E9E00", 6, false);
+      else if(seg.kind === "missing" && !on) workLines += segLine(seg, "#D92D20", 5, true);
+      else if(seg.kind === "decoy" && on) workLines += segLine(seg, "#D92D20", 6, false);
+      else workLines += segLine(seg, "#C9CDD2", 4, true);
+    } else {
+      workLines += on ? segLine(seg, "#0B6FA4", 6, false) : segLine(seg, "#9AA0A6", 4, true);
+    }
+  });
+
+  var hits = candSegs.map(function(seg, ci){ return {seg:seg, ci:ci}; })
+    .sort(function(p, q){
+      var lp = Math.hypot(p.seg.b[0]-p.seg.a[0], p.seg.b[1]-p.seg.a[1]);
+      var lq = Math.hypot(q.seg.b[0]-q.seg.a[0], q.seg.b[1]-q.seg.a[1]);
+      return lq - lp;
+    })
+    .map(function(entry){
+    var seg = entry.seg, ci = entry.ci;
+    var mx = (seg.a[0]+seg.b[0])/2, my = (seg.a[1]+seg.b[1])/2;
+    var dx = seg.b[0]-seg.a[0], dy = seg.b[1]-seg.a[1];
+    var len = Math.sqrt(dx*dx+dy*dy);
+    var angle = Math.atan2(dy, dx)*180/Math.PI;
+    return '<button type="button" class="line-hit" style="left:'+(mx/2)+'%;top:'+(my/2)
+      + '%;width:'+(len/2)+'%;transform:translate(-50%,-50%) rotate('+angle+'deg)"'
+      + ' data-action="line" data-idx="'+ci+'" data-fid="line-'+ci
+      + '" aria-pressed="'+ans.on[ci]+'" aria-label="Dashed line '+(ci+1)+', '+(ans.on[ci]?"solid":"not solid")+'"></button>';
+  }).join("");
+
+  var onCount = ans.on.filter(Boolean).length;
+  return '<div class="complete-flex">'
+    + '<div class="complete-col"><div class="complete-label">Model</div>'
+    + '<div class="line-stage"><svg viewBox="0 0 200 200" aria-label="Model picture">'+modelSVG+'</svg></div></div>'
+    + '<div class="complete-col"><div class="complete-label">Your Picture</div>'
+    + '<div class="line-stage"><svg viewBox="0 0 200 200" aria-hidden="true">'+workLines+'</svg>'+hits+'</div></div>'
+    + '</div>'
+    + '<p class="hint" aria-live="polite">'+onCount+' line'+(onCount===1?"":"s")+' turned solid. Tap a line again to undo it.</p>';
+}
+
+function renderTreasure(i, st, marks){
+  var d = DATA[level].treasure, ans = st.ans;
+  var size = d.size;
+  var iconSize = size >= 9 ? 26 : (size === 7 ? 32 : 40);
+  var itemAt = {};
+  d.items.forEach(function(it, idx){ itemAt[it.row*size+it.col] = idx; });
+  var answerAt = {};
+  ans.answers.forEach(function(a, qi){
+    if(a !== null && d.questions[qi].type === "find") answerAt[a] = qi;
+  });
+
+  var grid = '<span class="map-head"></span>';
+  for(var c=0;c<size;c++) grid += '<span class="map-head">'+"ABCDEFGHI"[c]+'</span>';
+  for(var r=0;r<size;r++){
+    grid += '<span class="map-head">'+(r+1)+'</span>';
+    for(var cc=0;cc<size;cc++){
+      var idx = r*size+cc;
+      var itemIdx = itemAt[idx];
+      var qIdx = answerAt[idx];
+      var markCls = "";
+      if(st.showMarks && qIdx !== undefined) markCls = marks[qIdx] ? " mark-ok" : " mark-bad";
+      grid += '<button type="button" class="map-cell'+((r+cc)%2?" alt":"")+markCls
+        + '" data-action="map-cell" data-idx="'+idx+'" data-fid="map-'+idx
+        + '" aria-label="Square '+coordName(cc,r)+(itemIdx!==undefined?", "+d.items[itemIdx].name:"")
+        + (qIdx!==undefined?", your answer for question "+(qIdx+1):"")+'">'
+        + (itemIdx!==undefined ? icon(d.items[itemIdx].name, iconSize) : "")
+        + (qIdx!==undefined ? '<span class="q-badge">'+(qIdx+1)+'</span>' : "")
+        + '</button>';
+    }
+  }
+
+  var qList = d.questions.map(function(q, qi){
+    var text, ansText;
+    if(q.type === "find"){
+      text = "Where is the " + d.items[q.item].name + "?";
+      ansText = ans.answers[qi] === null ? "Tap a square"
+        : coordName(ans.answers[qi]%size, Math.floor(ans.answers[qi]/size));
+    } else {
+      text = "What is at " + coordName(q.col, q.row) + "?";
+      ansText = ans.answers[qi] === null ? "Pick below" : d.items[ans.answers[qi]].name;
+    }
+    var markCls = st.showMarks ? (marks[qi] ? " mark-ok" : " mark-bad") : "";
+    return '<button type="button" class="q-chip'+(ans.selectedQ===qi?" current":"")+markCls
+      + '" data-action="treasure-q" data-idx="'+qi+'" data-fid="tq-'+qi+'">'
+      + '<span class="q-num">'+(qi+1)+'</span><span>'+text+'</span>'
+      + '<span class="q-ans">'+ansText+(st.showMarks ? (marks[qi]?" \u2713":" \u2715") : "")+'</span></button>';
+  }).join("");
+
+  var choices = "";
+  var revQ = null, revIdx = -1;
+  d.questions.forEach(function(q, qi){ if(q.type === "reverse"){ revQ = q; revIdx = qi; } });
+  if(revQ){
+    choices = '<p class="hint">Question '+(revIdx+1)+': What is at '+coordName(revQ.col, revQ.row)+'?</p>'
+      + '<div class="choice-row">' + revQ.choices.map(function(itemIdx){
+          var sel = ans.answers[revIdx] === itemIdx;
+          var markCls = "";
+          if(st.showMarks && sel) markCls = marks[revIdx] ? " mark-ok" : " mark-bad";
+          return '<button type="button" class="choice-btn'+(sel?" selected":"")+markCls
+            + '" data-action="treasure-choice" data-idx="'+itemIdx+'" data-fid="tchoice-'+itemIdx
+            + '" aria-pressed="'+sel+'">'+icon(d.items[itemIdx].name,44)
+            + '<span>'+d.items[itemIdx].name+'</span></button>';
+        }).join("") + '</div>';
+  }
+
+  var cur = d.questions[ans.selectedQ];
+  var hint = cur.type === "find"
+    ? "Question "+(ans.selectedQ+1)+": tap the square with the "+d.items[cur.item].name+"."
+    : "Question "+(ans.selectedQ+1)+": look at "+coordName(cur.col,cur.row)+" and pick the picture below.";
+
+  return '<div class="map-grid" style="grid-template-columns:28px repeat('+size+',1fr)">'+grid+'</div>'
+    + '<div class="q-list">'+qList+'</div>'
+    + choices
+    + '<p class="hint" aria-live="polite">'+hint+'</p>';
+}
+
+function shapeBBox(shape){
+  if(shape.kind === "poly"){
+    var pts = shape.points.split(" ").map(function(p){ return p.split(",").map(Number); });
+    var xs = pts.map(function(p){return p[0];}), ys = pts.map(function(p){return p[1];});
+    return {x:Math.min.apply(null,xs), y:Math.min.apply(null,ys),
+            w:Math.max.apply(null,xs)-Math.min.apply(null,xs),
+            h:Math.max.apply(null,ys)-Math.min.apply(null,ys)};
+  }
+  if(shape.kind === "circle") return {x:shape.cx-shape.r, y:shape.cy-shape.r, w:shape.r*2, h:shape.r*2};
+  return {x:shape.cx-shape.rx, y:shape.cy-shape.ry, w:shape.rx*2, h:shape.ry*2};
+}
+function shapeElement(shape, fill, stroke, width, dash){
+  var common = ' fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"'
+    + (dash ? ' stroke-dasharray="7 6"' : '');
+  if(shape.kind === "poly") return '<polygon points="'+shape.points+'"'+common+'/>';
+  if(shape.kind === "circle") return '<circle cx="'+shape.cx+'" cy="'+shape.cy+'" r="'+shape.r+'"'+common+'/>';
+  return '<ellipse cx="'+shape.cx+'" cy="'+shape.cy+'" rx="'+shape.rx+'" ry="'+shape.ry+'"'+common+'/>';
+}
+function pieceSVG(piece){
+  var bb = shapeBBox(piece.shape), pad = 7;
+  var vb = (bb.x-pad)+" "+(bb.y-pad)+" "+(bb.w+pad*2)+" "+(bb.h+pad*2);
+  return '<svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+    + shapeElement(piece.shape, piece.color, "#333", 4, false) + '</svg>';
+}
+
+function renderBuild(i, st, marks){
+  var d = DATA[level].build, ans = st.ans;
+  var allPieces = {};
+  d.slots.forEach(function(s){ allPieces[s.id] = s; });
+  d.decoys.forEach(function(s){ allPieces[s.id] = s; });
+
+  var scene = "";
+  d.slots.forEach(function(slot, si){
+    var placedId = ans.placed[slot.id];
+    if(placedId){
+      var piece = allPieces[placedId];
+      var stroke = "#333", width = 3.5;
+      if(st.showMarks){ stroke = marks[si] ? "#2E9E00" : "#D92D20"; width = 6; }
+      /* Draw the placed piece in the slot shape so it fits the picture. */
+      scene += shapeElement(slot.shape, piece.color, stroke, width, false);
+      if(piece.id !== slot.id){
+        var bb = shapeBBox(slot.shape);
+        scene += '<text x="'+(bb.x+bb.w/2)+'" y="'+(bb.y+bb.h/2+6)
+          + '" text-anchor="middle" font-size="17" font-weight="900" fill="#333" aria-hidden="true">?</text>';
+      }
+    } else {
+      var emptyStroke = st.showMarks ? "#D92D20" : "#8A7B57";
+      scene += shapeElement(slot.shape, "#EFF8FE", emptyStroke, st.showMarks?5:3.5, true);
+    }
+  });
+  scene += d.decor || "";
+
+  var hits = d.slots.slice().sort(function(p, q){
+      var bp = shapeBBox(p.shape), bq = shapeBBox(q.shape);
+      return (bq.w*bq.h) - (bp.w*bp.h);
+    }).map(function(slot){
+    var bb = shapeBBox(slot.shape);
+    var cx = (bb.x+bb.w/2)/d.viewBox[0]*100, cy = (bb.y+bb.h/2)/d.viewBox[1]*100;
+    var w = bb.w/d.viewBox[0]*100, h = bb.h/d.viewBox[1]*100;
+    var placedId = ans.placed[slot.id];
+    return '<button type="button" class="slot-hit'+(ans.selectedPiece?" ready":"")
+      + '" style="left:'+cx+'%;top:'+cy+'%;width:max('+w+'%,44px);height:max('+h+'%,44px)"'
+      + ' data-action="slot" data-id="'+slot.id+'" data-fid="slot-'+slot.id
+      + '" aria-label="'+slot.name+' place'+(placedId?", has the "+allPieces[placedId].name+" piece. Tap to take it out":" , empty")+'"></button>';
+  }).join("");
+
+  var placedIds = Object.keys(ans.placed).map(function(k){ return ans.placed[k]; });
+  var tray = d.tray.filter(function(id){ return placedIds.indexOf(id) === -1; }).map(function(id){
+    var piece = allPieces[id];
+    return '<button type="button" class="piece-btn'+(ans.selectedPiece===id?" selected":"")
+      + '" data-action="piece" data-id="'+id+'" data-fid="piece-'+id
+      + '" aria-pressed="'+(ans.selectedPiece===id)+'" aria-label="'+piece.name+' piece">'
+      + pieceSVG(piece) + '<span class="piece-name">'+piece.name+'</span></button>';
+  }).join("");
+
+  var placedCount = Object.keys(ans.placed).length;
+  var hint = ans.selectedPiece
+    ? "Now tap the place for the " + allPieces[ans.selectedPiece].name.toLowerCase() + "."
+    : placedCount + " of " + d.slots.length + " places filled. Tap a piece below.";
+
+  return '<div class="build-stage"><svg viewBox="0 0 '+d.viewBox[0]+' '+d.viewBox[1]+'" aria-hidden="true">'
+    + scene + '</svg>' + hits + '</div>'
+    + '<p class="tray-label">Pieces</p>'
+    + '<div class="tray">'+(tray || '<span style="font-weight:900;color:var(--muted)">All pieces placed.</span>')+'</div>'
+    + '<p class="hint" aria-live="polite">'+hint+'</p>';
+}
+
+function renderPath(i, st, marks){
+  var d = DATA[level].path, ans = st.ans;
+  var vals = pathValues(d);
+  var target = vals[vals.length-1];
+  var totalBoxes = d.ops.length + 1;
+  var perRow = 4;
+  var rows = Math.ceil(totalBoxes/perRow);
+  var html = '<div class="path-meta">'
+    + '<span class="meta-chip start">Start: '+d.start+'</span>'
+    + '<span class="meta-chip target">Target: '+target+'</span></div>'
+    + '<div class="path-rows">';
+
+  function boxHTML(boxIdx){
+    if(boxIdx === 0){
+      return '<span class="path-box given" aria-label="Start number '+d.start+'">'+d.start+'</span>';
+    }
+    var vi = boxIdx-1, val = ans.values[vi];
+    var markCls = st.showMarks ? (marks[vi] ? " mark-ok" : " mark-bad") : "";
+    var isFinal = boxIdx === totalBoxes-1;
+    return '<button type="button" class="path-box blank'+(val!==""?" filled":"")
+      + (ans.selected===vi?" selected":"")+(isFinal?" final":"")+markCls
+      + '" data-action="select-input" data-act="'+i+'" data-idx="'+vi+'" data-fid="path-input-'+vi
+      + '" aria-label="Box '+(vi+1)+' of '+d.ops.length+(isFinal?", last box":"")+(val!==""?", "+val:", empty")+'">'
+      + (val===""?"?":val) + (st.showMarks ? badge(marks[vi]) : "") + '</button>';
+  }
+  function opLabel(op){
+    return (op[0] === "x" ? "\u00D7" : op[0]) + op[1];
+  }
+
+  for(var r=0;r<rows;r++){
+    var startIdx = r*perRow;
+    var endIdx = Math.min(startIdx+perRow, totalBoxes);
+    var rtl = r%2 === 1;
+    html += '<div class="path-row'+(rtl?" rtl":"")+'">';
+    for(var b=startIdx;b<endIdx;b++){
+      if(b > startIdx){
+        var op = d.ops[b-1];
+        html += '<span class="connector"><span class="op">'+opLabel(op)+'</span>'
+          + '<span class="arr" aria-hidden="true">'+(rtl?ARROWS.left:ARROWS.right)+'</span></span>';
+      }
+      html += boxHTML(b);
+    }
+    html += '</div>';
+    if(r < rows-1){
+      var turnOp = d.ops[endIdx-1];
+      html += '<div class="turn '+(rtl?"left":"right")+'"><span class="op">'+opLabel(turnOp)+'</span>'
+        + '<span class="arr" aria-hidden="true">'+ARROWS.down+'</span></div>';
+    }
+  }
+  html += '</div>'
+    + '<p class="hint" aria-live="polite">Box '+(ans.selected+1)+' is picked. Type the number after each step.</p>'
+    + keypadHTML(i);
+  return html;
+}
+
+var RENDERERS = {
+  color:renderColor, dots:renderDots, sums:renderSums, code:renderCode,
+  complete:renderComplete, treasure:renderTreasure, build:renderBuild, path:renderPath
+};
+
+/* ---------- Screens ---------- */
+
+function feedbackHTML(st){
+  if(!st.showMarks) return "";
+  var msg;
+  if(st.lastScore === 100) msg = "Amazing! Everything is correct.";
+  else if(st.lastScore >= 70) msg = "Great job! Green is correct. Red needs fixing.";
+  else msg = "Good try! Green is correct. Red needs fixing. You can fix it and check again.";
+  var scoreLine = "This check: " + st.lastScore + "%.";
+  if(st.firstScore !== null && st.lastScore !== st.firstScore){
+    scoreLine += " Your first check score stays " + st.firstScore + "%.";
+  }
+  return '<div class="feedback '+(st.lastScore===100?"good":"try")+'" id="feedback" role="status">'
+    + msg + '<br>' + scoreLine + '</div>';
+}
+
+function renderActivity(i){
+  var st = actState(i), meta = META[i];
+  var marks = st.showMarks ? scoreActivity(i).marks : null;
+  var dots = META.map(function(m, di){
+    var a = actState(di);
+    var cls = di === i ? " current" : (a.firstScore !== null ? " done" : "");
+    return '<button type="button" class="dot-btn'+cls+'" data-action="goto" data-idx="'+di
+      + '" data-fid="goto-'+di+'" aria-label="Go to activity '+(di+1)+', '+m.title
+      + (a.firstScore!==null?", first check "+a.firstScore+" percent":"")+'"><span class="dot"></span></button>';
+  }).join("");
+
+  return '<div class="progress-row">'
+    + '<span class="progress-text">Activity '+(i+1)+' of 8</span>'
+    + '<span class="dots">'+dots+'</span>'
+    + '<button type="button" class="results-link" data-action="results" data-fid="results-link">See results</button>'
+    + '</div>'
+    + '<section class="card" aria-label="'+meta.title+'">'
+    + '<div class="card-head"><h2>'+meta.title+'</h2>'
+    + (st.firstScore !== null ? '<span class="score-chip">First check: '+st.firstScore+'%</span>' : '')
+    + '</div>'
+    + '<p class="instruction">'+meta.instruction+'</p>'
+    + '<div class="example"><span class="example-tag">EXAMPLE</span>'
+    + '<div class="example-body">'+exampleHTML(meta.id)+'</div></div>'
+    + RENDERERS[meta.id](i, st, marks)
+    + feedbackHTML(st)
+    + '</section>'
+    + '<nav class="bottom-nav" aria-label="Activity navigation">'
+    + '<button type="button" class="nav-btn" data-action="back" data-fid="nav-back" '+(i===0?"disabled":"")+'>Back</button>'
+    + '<button type="button" class="check-btn" data-action="check" data-fid="nav-check">Check</button>'
+    + '<button type="button" class="nav-btn" data-action="next" data-fid="nav-next">'+(i===7?"Results":"Next")+'</button>'
+    + '</nav>';
+}
+
+function renderSummary(){
+  var scores = L().acts.map(function(a){ return a.firstScore; });
+  var checked = scores.filter(function(s){ return s !== null; }).length;
+  var total = Math.round(scores.reduce(function(sum, s){ return sum + (s||0); }, 0)/8);
+  var praise;
+  if(checked < 8) praise = "Check every activity to finish your score. Tap an activity to go back.";
+  else if(total >= 90) praise = "Amazing work! You are a logic star.";
+  else if(total >= 70) praise = "Great job! Your logic is strong.";
+  else if(total >= 50) praise = "Good effort! Play again and try to beat your score.";
+  else praise = "Keep practicing. You can do it!";
+
+  var rows = META.map(function(m, i){
+    var s = scores[i];
+    var cls = s === null ? "none" : (s >= 85 ? "good" : (s >= 60 ? "mid" : "low"));
+    var label = s === null ? "Not checked yet" : s + "%";
+    return '<button type="button" class="summary-row" data-action="goto" data-idx="'+i+'" data-fid="sum-'+i+'">'
+      + '<span class="s-num">'+(i+1)+'</span><span>'+m.title+'</span>'
+      + '<span class="s-score '+cls+'">'+label+'</span></button>';
+  }).join("");
+
+  return '<div class="progress-row"><span class="progress-text">Your Results</span>'
+    + '<span class="progress-level">Level '+level+'</span></div>'
+    + '<section class="card" aria-label="Results">'
+    + '<div class="total-hero"><div class="total-num">'+total+'%</div>'
+    + '<div class="total-label">Total score from your first checks</div></div>'
+    + '<p class="praise">'+praise+'</p>'
+    + '<div class="summary-list">'+rows+'</div>'
+    + '</section>'
+    + '<nav class="bottom-nav" aria-label="Results navigation">'
+    + '<button type="button" class="nav-btn" data-action="back" data-fid="sum-back">Back</button>'
+    + '<button type="button" class="check-btn" data-action="play-again" data-fid="play-again">Play Again</button>'
+    + '</nav>';
+}
+
+function render(mode){
+  var active = document.activeElement;
+  var fid = active && active.dataset ? active.dataset.fid : null;
+  var scrollY = window.scrollY;
+
+  document.getElementById("level-btns").innerHTML = [1,2,3].map(function(lv){
+    return '<button type="button" class="level-btn'+(lv===level?" active":"")
+      + '" data-action="level" data-level="'+lv+'" data-fid="level-'+lv
+      + '" aria-pressed="'+(lv===level)+'">Level '+lv+'</button>';
+  }).join("");
+
+  var screen = L().screen;
+  document.getElementById("app").innerHTML = screen >= 8 ? renderSummary() : renderActivity(screen);
+
+  if(mode === "top"){
+    window.scrollTo(0, 0);
+  } else if(mode === "feedback"){
+    var fb = document.getElementById("feedback");
+    if(fb) fb.scrollIntoView({block:"center", behavior:"auto"});
+  } else {
+    window.scrollTo(0, scrollY);
+    if(fid){
+      var el = document.querySelector('[data-fid="'+fid+'"]');
+      if(el && document.activeElement !== el) el.focus({preventScroll:true});
+    }
+  }
+}
+
+/* ---------- Interactions ---------- */
+
+function touch(i){
+  var st = actState(i);
+  st.showMarks = false;
+  st.lastScore = null;
+}
+function typeDigit(i, key){
+  var st = actState(i), ans = st.ans;
+  var cur = ans.values[ans.selected];
+  var next = cur;
+  if(key === "clear") next = "";
+  else if(key === "back") next = cur.slice(0, -1);
+  else if(cur.length < 2) next = (cur === "0" ? key : cur + key);
+  if(next !== cur){
+    ans.values[ans.selected] = next;
+    touch(i);
+  }
+}
+
+document.addEventListener("click", function(e){
+  var btn = e.target.closest("[data-action]");
+  if(!btn || btn.disabled) return;
+  var action = btn.dataset.action;
+  var screen = L().screen;
+  var i = screen < 8 ? screen : 7;
+  var st = actState(i), ans = st.ans;
+  var id = META[i].id, d = DATA[level][id];
+
+  if(action === "level"){
+    level = Number(btn.dataset.level);
+    render("top");
+    return;
+  }
+  if(action === "goto"){
+    L().screen = Number(btn.dataset.idx);
+    render("top");
+    return;
+  }
+  if(action === "results"){
+    L().screen = 8;
+    render("top");
+    return;
+  }
+  if(action === "back"){
+    L().screen = Math.max(0, screen - 1);
+    render("top");
+    return;
+  }
+  if(action === "next"){
+    L().screen = Math.min(8, screen + 1);
+    render("top");
+    return;
+  }
+  if(action === "play-again"){
+    levels[level] = freshLevel(level);
+    render("top");
+    return;
+  }
+  if(action === "check"){
+    var result = scoreActivity(i);
+    if(st.firstScore === null) st.firstScore = result.percent;
+    st.lastScore = result.percent;
+    st.showMarks = true;
+    render("feedback");
+    return;
+  }
+
+  /* Activity actions */
+  if(action === "palette"){
+    ans.selected = Number(btn.dataset.color);
+  } else if(action === "cell"){
+    var idx = Number(btn.dataset.idx);
+    ans.fills[idx] = (ans.fills[idx] === ans.selected && ans.selected !== 0) ? 0 : ans.selected;
+    touch(i);
+  } else if(action === "dot"){
+    var dotIdx = Number(btn.dataset.idx);
+    if(ans.path.indexOf(dotIdx) === -1 && ans.path.length < d.points.length){
+      ans.path.push(dotIdx);
+      touch(i);
+    }
+  } else if(action === "undo"){
+    ans.path.pop();
+    touch(i);
+  } else if(action === "clear-path"){
+    ans.path = [];
+    touch(i);
+  } else if(action === "select-input"){
+    ans.selected = Number(btn.dataset.idx);
+  } else if(action === "key"){
+    typeDigit(Number(btn.dataset.act), btn.dataset.key);
+  } else if(action === "shape-pos"){
+    ans.selected = Number(btn.dataset.idx);
+  } else if(action === "arrow"){
+    ans.values[ans.selected] = btn.dataset.dir;
+    touch(i);
+    var nextEmpty = ans.values.indexOf(null);
+    if(nextEmpty !== -1) ans.selected = nextEmpty;
+    else if(ans.selected < ans.values.length-1) ans.selected++;
+  } else if(action === "line"){
+    var li = Number(btn.dataset.idx);
+    ans.on[li] = !ans.on[li];
+    touch(i);
+  } else if(action === "map-cell"){
+    var q = d.questions[ans.selectedQ];
+    if(q.type === "find"){
+      ans.answers[ans.selectedQ] = Number(btn.dataset.idx);
+      touch(i);
+      var nextQ = ans.answers.indexOf(null);
+      if(nextQ !== -1) ans.selectedQ = nextQ;
+    }
+  } else if(action === "treasure-q"){
+    ans.selectedQ = Number(btn.dataset.idx);
+  } else if(action === "treasure-choice"){
+    var revIdx = d.questions.findIndex(function(qq){ return qq.type === "reverse"; });
+    ans.answers[revIdx] = Number(btn.dataset.idx);
+    ans.selectedQ = revIdx;
+    touch(i);
+  } else if(action === "piece"){
+    ans.selectedPiece = ans.selectedPiece === btn.dataset.id ? null : btn.dataset.id;
+  } else if(action === "slot"){
+    var slotId = btn.dataset.id;
+    var placedId = ans.placed[slotId];
+    if(ans.selectedPiece){
+      if(placedId === ans.selectedPiece){
+        delete ans.placed[slotId];
+      } else {
+        Object.keys(ans.placed).forEach(function(k){
+          if(ans.placed[k] === ans.selectedPiece) delete ans.placed[k];
+        });
+        ans.placed[slotId] = ans.selectedPiece;
+      }
+      ans.selectedPiece = null;
+      touch(i);
+    } else if(placedId){
+      delete ans.placed[slotId];
+      touch(i);
+    }
+  }
+  render("keep");
+});
+
+render("top");
+</script>
+</body>
+</html>
