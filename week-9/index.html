@@ -1,282 +1,1971 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mockup Sunday Logic Week 9 — Level 1</title>
-<style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:Verdana,Geneva,sans-serif;background:#FFF8E7;color:#1F2937}
-  .wrap{max-width:520px;margin:0 auto;padding:14px 14px 110px}
-  .mock{background:#FF9600;color:#1F2937;border:3px solid #1F2937;border-radius:14px;padding:10px 12px;font-weight:bold;text-align:center;box-shadow:0 4px 0 #1F2937}
-  h1{font-size:24px;margin:16px 0 2px;color:#14532D}
-  .sub{color:#374151;font-weight:bold;margin-bottom:10px}
-  .dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
-  .dots span{width:30px;height:30px;border-radius:50%;border:3px solid #1F2937;background:#fff;color:#1F2937;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:14px}
-  .dots span.now{background:#FFC800}
-  .dots span.done{background:#58CC02;color:#fff}
-  .card{background:#fff;border:3px solid #1F2937;border-radius:18px;padding:16px;box-shadow:0 5px 0 #1F2937}
-  h2{margin:0 0 6px;font-size:21px;color:#14532D}
-  .ins{font-size:17px;line-height:1.45;color:#111827}
-  .ex{background:#E0F2FE;border:2px dashed #0369A1;border-radius:12px;padding:9px 11px;color:#0C4A6E;font-weight:bold;margin:10px 0}
-  .bar{position:fixed;left:0;right:0;bottom:0;background:#FFF8E7;border-top:3px solid #1F2937;padding:10px}
-  .barin{max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center}
-  button{font-family:inherit;cursor:pointer}
-  .btn{flex:1;border:3px solid #1F2937;border-radius:14px;padding:14px;font-size:18px;font-weight:bold;box-shadow:0 4px 0 #1F2937}
-  .check{background:#58CC02;color:#fff}
-  .next{background:#1CB0F6;color:#fff}
-  .next:disabled{background:#D1D5DB;color:#4B5563;box-shadow:none;cursor:not-allowed}
-  .score{font-weight:bold;font-size:18px;color:#14532D;min-width:64px;text-align:center}
-  .palette{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-  .pal{border:3px solid #1F2937;border-radius:12px;padding:9px 11px;font-weight:bold;color:#111827}
-  .pal.sel{outline:4px solid #111827;outline-offset:2px}
-  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
-  .cell{aspect-ratio:1;border:2px solid #374151;border-radius:6px;background:#fff;color:#111827;font-weight:bold;font-size:15px;padding:0}
-  svg{width:100%;height:auto;display:block;background:#FFFBEB;border:3px solid #1F2937;border-radius:14px}
-  .hint{font-weight:bold;color:#7C2D12;font-size:17px;margin:10px 0}
-  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-  .chip{border:2px solid #1F2937;border-radius:12px;padding:8px 10px;background:#FFFBEB;font-weight:bold;color:#111827}
-  .basket{border:2px solid #965A28;background:#FEF3C7;border-radius:14px;padding:10px;margin:10px 0}
-  .items{font-size:30px;letter-spacing:4px}
-  input[type=number],input[type=text]{font-family:inherit;font-size:20px;font-weight:bold;color:#111827;border:3px solid #1F2937;border-radius:12px;padding:9px;width:110px;text-align:center;background:#fff}
-  .row{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
-  .shape{font-size:34px;width:48px;text-align:center}
-  .arrow{border:3px solid #1F2937;background:#fff;border-radius:12px;font-size:24px;width:52px;height:52px;color:#111827}
-  .arrow.sel{background:#FFC800}
-  .map{display:grid;grid-template-columns:28px repeat(9,1fr);gap:2px;align-items:center;text-align:center;font-weight:bold;color:#111827}
-  .map .hd{font-size:15px}
-  .map .sq{aspect-ratio:1;border:2px solid #9CA3AF;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
-  .choice{border:3px solid #1F2937;background:#fff;border-radius:12px;padding:11px 14px;font-size:17px;font-weight:bold;color:#111827}
-  .choice.sel{background:#FFC800}
-  .scene{position:relative;height:340px;background:#E0F2FE;border:3px solid #1F2937;border-radius:14px;overflow:hidden}
-  .slot{position:absolute;border:3px dashed;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:13px;color:#111827;padding:4px;background:rgba(255,255,255,.55)}
-  .tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-  .piece{border:3px solid #1F2937;border-radius:12px;padding:10px;font-weight:bold;color:#111827;font-size:15px}
-  .piece.sel{outline:4px solid #111827;outline-offset:2px}
-  .piece.used{opacity:.35}
-  .path{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .step{background:#EDE9FE;border:2px solid #6D28D9;color:#4C1D95;border-radius:10px;padding:7px 9px;font-weight:bold}
-  .path input{width:76px;padding:7px;font-size:18px}
-  .big{font-size:44px;font-weight:bold;color:#14532D;text-align:center;margin:14px 0}
-  .hidden{display:none}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="mock">MOCKUP untuk tes &amp; ACC Boss — skor TIDAK tercatat</div>
-  <h1>Sunday Logic — Level 1</h1>
-  <div class="sub">Week 9 · Sunday 27 December 2026 · 8 activities</div>
-  <div class="dots" id="dots"></div>
-  <div id="stage"></div>
-</div>
-<div class="bar"><div class="barin">
-  <button class="btn check" id="checkBtn">Check</button>
-  <div class="score" id="scoreBox"></div>
-  <button class="btn next" id="nextBtn" disabled>Next ➜</button>
-</div></div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Mockup Sunday Logic Week 9 — Level 1</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: light dark;
+        --bg:#f7fbfd;
+        --bg-blob-1:#dcf2fd;
+        --bg-blob-2:#fff0d6;
+        --card:#ffffff;
+        --card-2:#f4f9ff;
+        --ink:#22303c;
+        --ink-soft:#5b7183;
+        --line:#dcebf5;
+        --green:#58cc02;
+        --green-dark:#46a302;
+        --green-soft:#e6f9d5;
+        --red:#ff4b4b;
+        --red-dark:#d33131;
+        --red-soft:#ffe3e3;
+        --blue:#1cb0f6;
+        --blue-dark:#1899d6;
+        --blue-soft:#ddf4ff;
+        --orange:#ff9600;
+        --orange-dark:#e08600;
+        --orange-soft:#ffedd1;
+        --yellow:#ffc800;
+        --yellow-dark:#e0a800;
+        --purple:#a560e8;
+        --purple-dark:#8a44d6;
+        --purple-soft:#f1e4fd;
+        --track:#e3eef6;
+        --key-bg:#ffffff;
+        --key-shadow:#cfdde8;
+        --shadow:0 6px 24px rgba(34,72,102,.10);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#0e1a24;
+          --bg-blob-1:#12303f;
+          --bg-blob-2:#2c2410;
+          --card:#1a2b38;
+          --card-2:#16242f;
+          --ink:#f0f7fc;
+          --ink-soft:#a8bfd0;
+          --line:#2b4356;
+          --green-soft:#274018;
+          --red-soft:#472222;
+          --blue-soft:#173c4f;
+          --orange-soft:#473311;
+          --purple-soft:#37224d;
+          --track:#24404f;
+          --key-bg:#22394c;
+          --key-shadow:#0c1620;
+          --shadow:0 6px 24px rgba(0,0,0,.35);
+        }
+      }
+      *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+      html,body{margin:0;padding:0}
+      html{scroll-padding-bottom:calc(110px + env(safe-area-inset-bottom, 0px))}
+      body{
+        font-family:"Nunito",system-ui,sans-serif;
+        background:var(--bg);
+        color:var(--ink);
+        min-height:100vh;
+        position:relative;
+        overflow-x:hidden;
+      }
+      body::before,body::after{
+        content:"";position:fixed;border-radius:50%;z-index:0;pointer-events:none;
+      }
+      body::before{width:340px;height:340px;background:var(--bg-blob-1);top:-120px;right:-100px;opacity:.55}
+      body::after{width:300px;height:300px;background:var(--bg-blob-2);bottom:-110px;left:-90px;opacity:.55}
+      h1,h2,h3{font-family:"Fredoka","Nunito",sans-serif;margin:0}
+      button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+      .wrap{max-width:620px;margin:0 auto;padding:20px 16px calc(64px + env(safe-area-inset-bottom, 0px));position:relative;z-index:1}
+      /* Layar kuis: ruang bawah ekstra supaya tombol terakhir tidak pernah
+         tertutup navigation bar HP (gesture bar / tombol navigasi sistem). */
+      #quizScreen{padding-bottom:calc(104px + env(safe-area-inset-bottom, 0px))}
+      #logicScreen{padding-bottom:calc(40px + env(safe-area-inset-bottom, 0px))}
+      .logic-title{font-size:24px;font-weight:900;flex:1}
+      .logic-level-chip{background:var(--purple-soft);color:var(--purple-dark);font-weight:800;font-size:14px;padding:7px 14px;border-radius:999px;white-space:nowrap}
+      @media (prefers-color-scheme: dark){.logic-level-chip{color:var(--purple)}}
+      .hidden{display:none !important}
 
-<script>
-const $=s=>document.querySelector(s);
-const scores=[null,null,null,null,null,null,null,null];
-let cur=0, checked=false;
-const titles=["Color the Picture","Connect the Dots","Picture Sums","Shape Code","Complete the Picture","Treasure Map","Build the Picture","Number Path"];
-const ins=[
- "Tap a colour, then tap each square to colour the fish.",
- "Tap the dots in order from 1 to 10 to draw the boat.",
- "Each picture has a value. Work out the total in each basket.",
- "Use the code to turn each shape into an arrow.",
- "Tap the missing lines to finish the house. Leave the wrong lines off.",
- "Type the square where each picture is, like B2.",
- "Tap a piece, then tap the dashed place of the same colour and shape.",
- "Follow the path and type each answer in the box."];
-const ex=[
- "Example: the orange squares are coloured orange.",
- "Example: start at dot 1, then tap dot 2.",
- "Example: one apple is worth 3, so two apples are worth 6.",
- "Example: a square means left, so tap the left arrow.",
- "Example: the missing roof line is switched on.",
- "Example: the star is at B2, so type B2.",
- "Example: the red sail piece goes in the red sail place.",
- "Example: start at 8. 8 + 6 = 14, so type 14."];
-let checker=null;
+      /* ---------- generic chunky button ---------- */
+      .btn{
+        display:inline-flex;align-items:center;justify-content:center;gap:8px;
+        font-family:"Fredoka","Nunito",sans-serif;
+        font-weight:600;font-size:17px;letter-spacing:.02em;
+        padding:14px 26px;border-radius:16px;color:#fff;
+        background:var(--green);box-shadow:0 5px 0 var(--green-dark);
+        transition:transform .08s, box-shadow .08s, filter .15s;
+        text-transform:uppercase;
+      }
+      .btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--green-dark)}
+      .btn.blue{background:var(--blue);box-shadow:0 5px 0 var(--blue-dark)}
+      .btn.blue:active{box-shadow:0 1px 0 var(--blue-dark)}
+      .btn.orange{background:var(--orange);box-shadow:0 5px 0 var(--orange-dark)}
+      .btn.orange:active{box-shadow:0 1px 0 var(--orange-dark)}
+      .btn.ghost{background:var(--card);color:var(--ink-soft);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+      .btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+      .btn:disabled{opacity:.45;pointer-events:none}
+      .btn.big{width:100%;font-size:19px;padding:16px 26px}
 
-function dots(){
-  $("#dots").innerHTML=titles.map((t,i)=>`<span class="${i===cur?'now':scores[i]!==null?'done':''}">${i+1}</span>`).join("");
-}
-function shell(body){
-  $("#stage").innerHTML=`<div class="card"><h2>${cur+1} of 8 · ${titles[cur]}</h2><div class="ins">${ins[cur]}</div><div class="ex">${ex[cur]}</div>${body}</div>`;
-  checked=false; $("#nextBtn").disabled=true; $("#scoreBox").textContent="";
-  $("#checkBtn").textContent = cur===7 ? "Check" : "Check";
-  dots();
-}
+      /* ---------- login ---------- */
+      #loginScreen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px;position:relative;z-index:1}
+      .login-mascot{
+        width:196px;height:196px;object-fit:contain;margin-bottom:4px;
+        animation:bob 2.6s ease-in-out infinite;
+      }
+      @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+      #loginScreen h1{font-size:34px;font-weight:900;text-align:center}
+      .login-sub{color:var(--ink-soft);font-size:17px;font-weight:600;text-align:center;margin:10px 0 24px;max-width:320px;line-height:1.45}
+      .login-form{width:100%;max-width:340px;display:flex;flex-direction:column}
+      .login-label{font-weight:800;font-size:14.5px;margin:0 0 6px 2px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.04em}
+      .login-input{
+        font-family:inherit;font-size:19px;font-weight:700;color:var(--ink);
+        background:var(--card);border:2.5px solid var(--line);border-radius:16px;
+        padding:14px 18px;width:100%;margin-bottom:16px;
+      }
+      .login-input:focus{outline:none;border-color:var(--blue)}
+      .login-error{color:var(--red);font-weight:700;font-size:15.5px;min-height:22px;margin:0 0 12px;text-align:center;line-height:1.45}
+      .login-net{
+        background:var(--orange-soft);color:var(--orange-dark);font-weight:700;font-size:15.5px;line-height:1.55;
+        border-radius:16px;padding:13px 16px;margin:0 0 16px;text-align:center;max-width:340px;
+      }
+      @media (prefers-color-scheme: dark){.login-net{color:var(--orange)}}
+      .login-loading{color:var(--ink-soft);font-weight:700;font-size:15.5px;text-align:center;margin:4px 0 14px}
+      .shake{animation:shake .45s ease}
+      @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-10px)}40%{transform:translateX(10px)}60%{transform:translateX(-7px)}80%{transform:translateX(7px)}}
 
-/* 1 Color */
-const PAL={C:["cyan","#00B8D9"],O:["orange","#FF9600"],Y:["yellow","#FFC800"],G:["green","#58CC02"],P:["pink","#FF6FB5"]};
-const GRID=["CCCCCCCCCP","CCOOOCCPCC","COOOOOYCCC","OOYOOOOOCC","OOYOOOOOOC","OOYOOOOOCC","COOOOOYCCC","CCOOOCCGCC","CCCCCCCGCC","PCCCCCCGCC"];
-function act1(){
-  let sel="O"; const filled={};
-  shell(`<div class="palette">${Object.entries(PAL).map(([k,v])=>`<button class="pal ${k===sel?'sel':''}" data-pal="${k}" style="background:${v[1]}">${k} · ${v[0]}</button>`).join("")}</div>
-  <div class="grid">${GRID.join("").split("").map((ch,i)=>`<button class="cell" data-i="${i}" data-ch="${ch}">${ch}</button>`).join("")}</div>`);
-  document.querySelectorAll("[data-pal]").forEach(b=>b.onclick=()=>{sel=b.dataset.pal;document.querySelectorAll("[data-pal]").forEach(x=>x.classList.toggle("sel",x===b));});
-  document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{filled[c.dataset.i]=sel;c.style.background=PAL[sel][1];});
-  checker=()=>{let ok=0;document.querySelectorAll(".cell").forEach(c=>{if(filled[c.dataset.i]===c.dataset.ch)ok++;});return Math.round(ok/100*100);};
-}
+      /* ---------- dashboard ---------- */
+      .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+      .top-left{display:flex;align-items:center;gap:11px;min-width:0}
+      .top-mascot{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#fff;border:2px solid var(--line);flex:0 0 auto}
+      .topbar h1{font-size:27px;font-weight:900}
+      .date-chip{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;color:var(--ink-soft);white-space:nowrap}
+      .card{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+      .pilot-banner{
+        background:var(--orange-soft);border:2px dashed var(--orange);border-radius:20px;
+        padding:14px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start;
+      }
+      .pilot-banner svg{flex:0 0 auto;width:26px;height:26px;margin-top:2px}
+      .pilot-banner p{margin:0;font-size:15px;line-height:1.5;font-weight:600}
+      .pilot-banner strong{color:var(--orange-dark)}
+      @media (prefers-color-scheme: dark){.pilot-banner strong{color:var(--orange)}}
 
-/* 2 Connect */
-const DOTS=[[5,1],[5,6],[8,6],[7,9],[3,9],[2,6],[5,6],[5,3],[7,6],[5,1]];
-const DECOY=[[1,1],[9,2],[1,9]];
-const DCOL=[["red","#FF2B2B"],["orange","#FF9600"],["yellow","#FFC800"],["green","#58CC02"],["cyan","#00B8D9"],["blue","#1CB0F6"],["purple","#A560E8"],["pink","#FF6FB5"],["brown","#965A28"],["black","#111827"]];
-function act2(){
-  let step=0; const clean=Array(10).fill(true);
-  shell(`<div class="hint" id="hint"></div><svg id="svg" viewBox="0 0 10 10"></svg>
-  <div class="ins">The last dot hides under the first dot. The ring shows the dot to tap next.</div>`);
-  const svg=$("#svg");
-  function draw(){
-    let h="";
-    for(let i=1;i<step;i++) h+=`<line x1="${DOTS[i-1][0]}" y1="${DOTS[i-1][1]}" x2="${DOTS[i][0]}" y2="${DOTS[i][1]}" stroke="#14532D" stroke-width="0.14"/>`;
-    DECOY.forEach(d=>h+=`<circle cx="${d[0]}" cy="${d[1]}" r="0.34" fill="#9CA3AF" stroke="#111827" stroke-width="0.07" data-decoy="1"/>`);
-    const order=DOTS.map((d,i)=>i).sort((a,b)=>(a===step?1:0)-(b===step?1:0));
-    order.forEach(i=>{
-      const d=DOTS[i];
-      if(i===step) h+=`<circle cx="${d[0]}" cy="${d[1]}" r="0.62" fill="none" stroke="#111827" stroke-width="0.1" stroke-dasharray="0.18 0.12"/>`;
-      h+=`<circle cx="${d[0]}" cy="${d[1]}" r="0.42" fill="${DCOL[i][1]}" stroke="#111827" stroke-width="0.07" data-dot="${i}" style="cursor:pointer"/>`;
-      h+=`<text x="${d[0]}" y="${d[1]+0.14}" text-anchor="middle" font-size="0.42" font-weight="bold" fill="${i===2?'#111827':'#fff'}" pointer-events="none">${i+1}</text>`;
-    });
-    svg.innerHTML=h;
-    $("#hint").textContent = step<10 ? `Next: tap dot ${step+1} (${DCOL[step][0]})` : "Boat finished! Tap Check.";
-    svg.querySelectorAll("[data-dot]").forEach(c=>c.onclick=()=>{
-      const i=+c.dataset.dot;
-      if(i===step){step++;draw();}
-      else if(step<10){clean[step]=false;$("#hint").textContent=`That was dot ${i+1}. Next: tap dot ${step+1} (${DCOL[step][0]})`;}
-    });
-    svg.querySelectorAll("[data-decoy]").forEach(c=>c.onclick=()=>{if(step<10){clean[step]=false;$("#hint").textContent=`That grey dot is a decoy. Next: tap dot ${step+1} (${DCOL[step][0]})`;}});
+      .streak-card{display:flex;align-items:center;gap:16px}
+      .streak-img{width:80px;height:80px;border-radius:22px;object-fit:cover;background:#fff;border:2px solid var(--line);flex:0 0 auto}
+      .streak-num{font-family:"Fredoka","Nunito",sans-serif;font-size:32px;font-weight:600;line-height:1}
+      .streak-label{color:var(--ink-soft);font-weight:600;font-size:15px;margin-top:3px;line-height:1.4}
+      .streak-mode{margin-left:auto;text-align:right}
+      .mode-tag{display:inline-block;background:var(--orange);color:#fff;font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+
+      /* ---------- level mapel ---------- */
+      .levels-card{padding:18px 20px}
+      .levels-title{font-size:20px;font-weight:600;display:flex;align-items:center;gap:9px}
+      .levels-title svg{width:24px;height:24px;flex:0 0 auto}
+      .level-row{display:flex;align-items:center;gap:13px;padding:11px 0 0;margin-top:11px;border-top:2px dashed var(--line)}
+      .level-icon{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+      .level-icon svg{width:28px;height:28px}
+      .level-icon.en{background:var(--blue-soft)}
+      .level-icon.math{background:var(--orange-soft)}
+      .level-icon.science{background:var(--green-soft)}
+      .level-icon.logic{background:var(--purple-soft)}
+      .level-text{display:flex;flex-direction:column;min-width:0}
+      .level-name{font-family:"Fredoka","Nunito",sans-serif;font-weight:600;font-size:17px;line-height:1.25}
+      .level-value{color:var(--ink-soft);font-weight:700;font-size:15px;line-height:1.3}
+
+      .mission-hero{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+      .mh-img{width:100%;height:180px;object-fit:contain;display:block;margin-bottom:8px}
+      .mission-hero .mh-tag{display:inline-block;font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+      .mission-hero.en .mh-tag{background:var(--blue-soft);color:var(--blue-dark)}
+      .mission-hero.math .mh-tag{background:var(--orange-soft);color:var(--orange-dark)}
+      .mission-hero.science .mh-tag{background:var(--green-soft);color:var(--green-dark)}
+      .mission-hero.logic .mh-tag{background:var(--purple-soft);color:var(--purple-dark)}
+      @media (prefers-color-scheme: dark){.mission-hero.en .mh-tag{color:var(--blue)}.mission-hero.math .mh-tag{color:var(--orange)}.mission-hero.science .mh-tag{color:var(--green)}.mission-hero.logic .mh-tag{color:var(--purple)}}
+      .mission-hero h2{font-size:25px;font-weight:900;margin:12px 0 6px}
+      .mission-hero p{margin:0 0 18px;font-size:16px;font-weight:600;color:var(--ink-soft);line-height:1.45}
+      .mission-hero .btn{width:100%}
+      .mission-hero.en .btn{background:var(--blue);box-shadow:0 5px 0 var(--blue-dark)}
+      .mission-hero.en .btn:active{box-shadow:0 1px 0 var(--blue-dark)}
+      .mission-hero.math .btn{background:var(--orange);box-shadow:0 5px 0 var(--orange-dark)}
+      .mission-hero.math .btn:active{box-shadow:0 1px 0 var(--orange-dark)}
+      .mission-hero.science .btn{background:var(--green);box-shadow:0 5px 0 var(--green-dark)}
+      .mission-hero.science .btn:active{box-shadow:0 1px 0 var(--green-dark)}
+      .mission-hero.logic .btn{background:var(--purple);box-shadow:0 5px 0 var(--purple-dark)}
+      .mission-hero.logic .btn:active{box-shadow:0 1px 0 var(--purple-dark)}
+      .mission-hero .btn.ghost{background:var(--card);color:var(--ink-soft);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+      .mission-hero .btn.ghost:active{box-shadow:0 1px 0 var(--line)}
+      .mh-done{display:flex;align-items:center;gap:10px;background:var(--green-soft);color:var(--green-dark);border-radius:14px;padding:12px 14px;font-weight:700;font-size:16px;margin-bottom:14px}
+      @media (prefers-color-scheme: dark){.mh-done{color:var(--green)}}
+      .mh-done svg{width:24px;height:24px;flex:0 0 auto}
+      .mh-review{background:var(--orange-soft);color:var(--ink);border-radius:14px;padding:11px 14px;font-weight:700;font-size:15.5px;line-height:1.45;margin:-4px 0 14px}
+      .mh-actions{display:flex;gap:10px;flex-wrap:wrap}
+      .mission-hero .mh-actions .btn{flex:1;min-width:140px;width:auto}
+      .empty-mascot{width:112px;height:112px;object-fit:contain;display:block;margin:2px auto 10px}
+
+      /* ---------- kartu libur (jeda resmi / PAUSE_DATES) ---------- */
+      .pause-card{text-align:center}
+      .pause-tag{display:inline-block;background:var(--blue-soft);color:var(--blue-dark);font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em}
+      @media (prefers-color-scheme: dark){.pause-tag{color:var(--blue)}}
+      .pause-card h2{font-size:24px;font-weight:900;margin:10px 0 8px}
+      .pause-card p{margin:0 auto;color:var(--ink-soft);font-weight:600;line-height:1.55;font-size:16px;max-width:440px}
+      .pause-resume{margin:14px auto 0;max-width:440px;background:var(--blue-soft);color:var(--blue-dark);border-radius:14px;padding:12px 14px;font-weight:800;font-size:16.5px;line-height:1.45}
+      @media (prefers-color-scheme: dark){.pause-resume{color:var(--blue)}}
+
+      .section-title{font-family:"Fredoka","Nunito",sans-serif;font-size:20px;font-weight:600;margin:26px 0 12px;display:flex;align-items:center;gap:9px}
+      .section-title svg{width:24px;height:24px}
+
+      /* ---------- badge dropdown ---------- */
+      .badge-toggle{
+        width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+        background:var(--card);border:2px solid var(--line);border-radius:20px;
+        padding:16px 18px;box-shadow:var(--shadow);margin:26px 0 0;
+        font-family:"Fredoka","Nunito",sans-serif;font-weight:600;font-size:19px;color:var(--ink);
+        transition:transform .08s;
+      }
+      .badge-toggle:active{transform:scale(.99)}
+      .badge-toggle > svg:first-child{width:26px;height:26px;flex:0 0 auto}
+      .badge-toggle-img{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 auto}
+      .badge-toggle-label{flex:1;min-width:0}
+      .badge-toggle-count{display:block;font-family:"Nunito",sans-serif;font-size:13.5px;font-weight:700;color:var(--ink-soft);margin-top:3px}
+      .badge-chevron{width:22px;height:22px;flex:0 0 auto;transition:transform .25s ease;color:var(--ink-soft)}
+      .badge-toggle.open .badge-chevron{transform:rotate(180deg)}
+      .badge-panel{overflow:hidden;max-height:0;opacity:0;transition:max-height .45s ease,opacity .3s ease,margin .3s ease}
+      .badge-panel.open{max-height:5600px;opacity:1;margin-top:12px}
+      @media (prefers-reduced-motion: reduce){.badge-panel,.badge-chevron{transition:none}}
+
+      .badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+      .badge-card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 14px;text-align:center;box-shadow:var(--shadow)}
+      .badge-card img{width:96px;height:96px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 10px}
+      .badge-card.locked img{filter:grayscale(1);opacity:.45}
+      .badge-name{font-family:"Fredoka","Nunito",sans-serif;font-weight:600;font-size:16px;line-height:1.3}
+      .badge-req{display:inline-block;margin:7px 0 8px;font-size:12.5px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue-dark);text-transform:uppercase;letter-spacing:.03em}
+      @media (prefers-color-scheme: dark){.badge-req{color:var(--blue)}}
+      .badge-card.earned .badge-req{background:var(--green-soft);color:var(--green-dark)}
+      @media (prefers-color-scheme: dark){.badge-card.earned .badge-req{color:var(--green)}}
+      .badge-meaning{font-size:13.5px;color:var(--ink-soft);line-height:1.5;margin:0}
+      /* lencana perfect per mapel: cincin warna beda tiap tingkat (10/20/30) */
+      .badge-card.tier-10 img{box-shadow:0 0 0 5px var(--blue)}
+      .badge-card.tier-20 img{box-shadow:0 0 0 5px var(--orange)}
+      .badge-card.tier-30 img{box-shadow:0 0 0 5px var(--yellow)}
+      .badge-progress{margin-top:12px;text-align:left}
+      .bp-track{height:12px;background:var(--track);border-radius:999px;overflow:hidden}
+      .bp-fill{height:100%;background:var(--green);border-radius:999px}
+      .bp-text{font-size:13px;font-weight:800;color:var(--ink-soft);margin-top:6px;text-align:center;line-height:1.4}
+      .badge-card.earned .bp-text{color:var(--green-dark)}
+      @media (prefers-color-scheme: dark){.badge-card.earned .bp-text{color:var(--green)}}
+      .lock-note{font-size:12.5px;font-weight:700;color:var(--ink-soft);margin-top:8px;display:flex;align-items:center;justify-content:center;gap:5px}
+      .lock-note svg{width:14px;height:14px}
+
+      .archive-list{display:flex;flex-direction:column;gap:10px}
+      .archive-item{
+        background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;
+        display:flex;align-items:center;gap:13px;box-shadow:var(--shadow);text-align:left;width:100%;
+        transition:transform .08s;
+      }
+      .archive-item:active{transform:scale(.985)}
+      .ai-thumb{width:54px;height:54px;border-radius:16px;object-fit:cover;background:#fff;border:2px solid var(--line);flex:0 0 auto}
+      .ai-main{flex:1;min-width:0}
+      .ai-date{font-weight:800;font-size:16px}
+      .ai-sub{color:var(--ink-soft);font-weight:600;font-size:14px;margin-top:2px}
+      .ai-status{font-weight:800;font-size:13px;padding:6px 11px;border-radius:999px;white-space:nowrap}
+      .ai-status.done{background:var(--green-soft);color:var(--green-dark)}
+      @media (prefers-color-scheme: dark){.ai-status.done{color:var(--green)}}
+      .ai-status.todo{background:var(--track);color:var(--ink-soft)}
+      .ai-status.today{background:var(--yellow);color:#7a5800}
+      .ai-status.locked{background:var(--track);color:var(--ink-soft);display:inline-flex;align-items:center;gap:5px}
+      .ai-status.locked svg{width:13px;height:13px;flex:0 0 auto}
+      .archive-item.locked-item{cursor:not-allowed;background:var(--card-2);opacity:.85}
+      .archive-item.locked-item:active{transform:none}
+      .archive-item.locked-item .ai-thumb{filter:grayscale(.65);opacity:.65}
+
+      /* ---------- quiz ---------- */
+      .quiz-top{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+      .quiz-close{width:42px;height:42px;border-radius:14px;background:var(--card);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+      .quiz-close svg{width:20px;height:20px}
+      .progress{flex:1;height:18px;background:var(--track);border-radius:999px;overflow:hidden}
+      .progress-fill{height:100%;background:var(--green);border-radius:999px;transition:width .4s ease;position:relative}
+      .progress-fill::after{content:"";position:absolute;left:6px;right:6px;top:4px;height:5px;background:rgba(255,255,255,.35);border-radius:999px}
+      .quiz-count{font-family:"Fredoka","Nunito",sans-serif;font-weight:600;color:var(--ink-soft);font-size:16px;white-space:nowrap}
+      .story-box{background:var(--blue-soft);border:2px solid var(--blue);border-radius:18px;padding:16px 18px;margin-bottom:16px}
+      .story-box .story-label{font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--blue-dark);margin-bottom:6px}
+      @media (prefers-color-scheme: dark){.story-box .story-label{color:var(--blue)}}
+      .story-box p{margin:0;font-size:17.5px;line-height:1.6;font-weight:600}
+      .q-text{font-family:"Nunito",sans-serif;font-size:21px;font-weight:600;line-height:1.5;margin:4px 0 20px}
+      .q-img{display:block;width:100%;max-width:520px;height:auto;margin:0 auto 16px;background:#fff;border:2px solid var(--line);border-radius:18px;padding:10px}
+      .options{display:flex;flex-direction:column;gap:11px}
+      .opt{
+        background:var(--card);border:2.5px solid var(--line);border-bottom-width:5px;border-radius:16px;
+        padding:15px 18px;font-size:18px;font-weight:600;text-align:left;color:var(--ink);
+        display:flex;align-items:center;gap:12px;transition:all .12s;width:100%;
+      }
+      .opt .opt-letter{
+        width:32px;height:32px;border-radius:10px;background:var(--card-2);border:2px solid var(--line);
+        display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:var(--ink-soft);flex:0 0 auto;
+      }
+      .opt:not(:disabled):active{transform:translateY(2px);border-bottom-width:3px}
+      .opt.selected{border-color:var(--blue);background:var(--blue-soft)}
+      .opt.selected .opt-letter{border-color:var(--blue);color:var(--blue-dark);background:var(--card)}
+      .opt.correct{border-color:var(--green);background:var(--green-soft)}
+      .opt.correct .opt-letter{border-color:var(--green);color:var(--green-dark);background:var(--card)}
+      .opt.wrong{border-color:var(--red);background:var(--red-soft)}
+      .opt.wrong .opt-letter{border-color:var(--red);color:var(--red);background:var(--card)}
+      .opt:disabled{cursor:default;opacity:1}
+      .opt.dim:disabled{opacity:.45}
+      .fill-row{display:flex;gap:10px}
+      .fill-input{
+        flex:1;font-family:inherit;font-size:20px;font-weight:700;color:var(--ink);
+        background:var(--card);border:2.5px solid var(--line);border-radius:16px;padding:14px 18px;min-width:0;
+      }
+      .fill-input:focus{outline:none;border-color:var(--blue)}
+      .essay-input{min-height:72px;font-size:26px;text-align:center;letter-spacing:.02em}
+      .essay-hint{color:var(--ink-soft);font-weight:700;font-size:15.5px;text-align:center;margin:12px 0 0}
+      .fill-input.correct{border-color:var(--green);background:var(--green-soft)}
+      .fill-input.wrong{border-color:var(--red);background:var(--red-soft)}
+      .feedback{border-radius:20px;padding:18px;margin-top:20px;animation:slideUp .3s ease;scroll-margin-bottom:calc(28px + env(safe-area-inset-bottom, 0px))}
+      @keyframes slideUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+      .feedback.good{background:var(--green-soft)}
+      .feedback.bad{background:var(--red-soft)}
+      .feedback h3{font-size:20px;display:flex;align-items:center;gap:9px}
+      .feedback h3 svg{width:26px;height:26px;flex:0 0 auto}
+      .feedback.good h3{color:var(--green-dark)}
+      @media (prefers-color-scheme: dark){.feedback.good h3{color:var(--green)}}
+      .feedback.bad h3{color:var(--red)}
+      .feedback p{margin:8px 0 16px;font-size:16.5px;line-height:1.55;font-weight:600}
+      .howto{margin:0 0 16px;background:var(--card);border:2px dashed var(--blue);border-radius:16px;padding:12px 16px 13px;text-align:left}
+      .howto-title{font-weight:800;font-size:16px;margin-bottom:5px}
+      .howto ol{margin:0;padding-left:22px}
+      .howto li{font-size:15.5px;line-height:1.55;font-weight:600;margin:3px 0}
+      .feedback .btn{width:100%}
+      /* Tombol "Cek Jawabanku!" menempel (sticky) di atas navigation bar HP:
+         selalu terangkat sebesar safe-area + jarak ekstra, jadi tidak overlap
+         dan tidak salah pencet ke nav bar sistem saat pilihan jawaban panjang. */
+      .check-row{
+        position:sticky;
+        bottom:calc(14px + env(safe-area-inset-bottom, 0px));
+        z-index:30;
+        margin-top:20px;
+        padding:14px 2px 6px;
+        background:linear-gradient(to bottom, transparent, var(--bg) 42%);
+        scroll-margin-bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+      }
+      .check-row .btn{width:100%;box-shadow:0 5px 0 var(--green-dark), 0 12px 26px rgba(34,72,102,.22)}
+
+      /* ---------- result ---------- */
+      .result-card{text-align:center;padding:34px 22px}
+      .result-mascot{width:132px;height:132px;object-fit:contain;display:block;margin:0 auto 4px}
+      .stars{display:flex;justify-content:center;gap:8px;margin-bottom:14px}
+      .stars svg{width:52px;height:52px}
+      .stars .star-off{opacity:.22;filter:grayscale(1)}
+      .result-card h2{font-size:28px;font-weight:900;margin-bottom:8px}
+      .score-big{font-family:"Fredoka","Nunito",sans-serif;font-size:56px;font-weight:700;color:var(--green-dark);line-height:1.1}
+      @media (prefers-color-scheme: dark){.score-big{color:var(--green)}}
+      .result-msg{color:var(--ink-soft);font-weight:600;font-size:16.5px;line-height:1.55;margin:10px auto 24px;max-width:400px}
+      .result-actions{display:flex;flex-direction:column;gap:11px}
+
+      /* ---------- statistik hasil ---------- */
+      .sc-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 auto 22px;max-width:440px;text-align:left}
+      .sc-stat{background:var(--card-2);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+      .sc-label{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+      .sc-value{font-family:"Fredoka","Nunito",sans-serif;font-weight:600;font-size:19px;margin-top:4px;line-height:1.25}
+      .pct-track{height:13px;background:var(--track);border-radius:999px;overflow:hidden;margin-top:9px}
+      .pct-fill{height:100%;background:var(--green);border-radius:999px}
+      .result-review{max-width:440px;margin:0 auto 22px;text-align:left}
+      .result-review:empty{display:none}
+      .rr-title{font-family:"Fredoka","Nunito",sans-serif;font-weight:600;font-size:18px;margin:0 0 10px;text-align:center}
+      .rr-item{background:var(--orange-soft);border-radius:14px;padding:11px 14px;font-weight:600;font-size:15.5px;line-height:1.5;margin-bottom:9px}
+      .rr-item:last-child{margin-bottom:0}
+      .rr-item strong{font-weight:800}
+      /* ---------- tanda misi selesai (layar hasil) ---------- */
+      .selesai-note{display:inline-block;background:var(--green-soft);color:var(--green-dark);font-weight:800;font-size:17.5px;padding:11px 22px;border-radius:999px;margin:0 0 18px}
+      @media (prefers-color-scheme: dark){.selesai-note{color:var(--green)}}
+      /* ---------- tombol keluar (kecil, tidak mencolok) ---------- */
+      .btn-logout{display:block;margin:20px auto 0;font-size:13.5px;font-weight:700;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;padding:6px 10px}
+      .toast{
+        position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(80px);
+        background:var(--ink);color:var(--bg);font-weight:800;font-size:15.5px;
+        padding:13px 22px;border-radius:999px;z-index:80;transition:transform .35s ease;box-shadow:var(--shadow);
+        max-width:88vw;text-align:center;
+      }
+      .toast.show{transform:translateX(-50%) translateY(0)}
+      .footer-note{text-align:center;color:var(--ink-soft);font-size:13.5px;font-weight:600;margin-top:26px;line-height:1.6}
+      .confetti{position:fixed;top:-12px;z-index:60;pointer-events:none;border-radius:3px;animation:fall linear forwards}
+      @keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+      @media (prefers-reduced-motion: reduce){
+        .login-mascot{animation:none}
+        .feedback{animation:none}
+        .confetti{display:none}
+      }
+
+      /* ---------- Sunday Logic (adapted from the approved trial) ---------- */
+#logicScreen{
+    --bg:#FFF8E7; --card:#FFFFFF; --ink:#333333; --muted:#4A4232;
+    --line:#E7DCC3; --line-dark:#D8C69A;
+    --green:#58CC02; --green-dark:#2A6200; --green-soft:#E4F7D4;
+    --blue:#1CB0F6; --blue-dark:#074E73; --blue-soft:#DDF3FE;
+    --red:#FF4B4B; --red-dark:#A81F1F; --red-soft:#FFE3E3;
+    --yellow:#FFC800; --yellow-soft:#FFF3D6;
+    --orange:#FF9600; --purple:#A560E8;
+    --ok:#2E9E00; --bad:#D92D20;
   }
-  draw();
-  checker=()=>Math.round(clean.filter((c,i)=>c&&i<step).length/10*100);
-}
 
-/* 3 Picture Sums */
-function act3(){
-  const baskets=[["🍎🍎🍌",11],["🍇🍇🍎",17],["🍐🍌🍌",20],["🍐🍇🍎🍎🍎",26]];
-  shell(`<div class="legend"><span class="chip">🍎 apple = 3</span><span class="chip">🍌 banana = 5</span><span class="chip">🍇 grape = 7</span><span class="chip">🍐 pear = 10</span></div>
-  ${baskets.map((b,i)=>`<div class="basket"><div class="items">${b[0]}</div><div class="row"><b>Total =</b><input type="number" inputmode="numeric" data-ans="${b[1]}"></div></div>`).join("")}
-  <div class="basket"><div class="ins"><b>Reverse:</b> A basket has 2 pears and some apples. The total is 29. How many apples are there?</div>
-  <div class="row"><b>Apples =</b><input type="number" inputmode="numeric" data-ans="3"></div></div>`);
-  checker=()=>{const ins2=[...document.querySelectorAll("[data-ans]")];return Math.round(ins2.filter(i=>+i.value===+i.dataset.ans).length/ins2.length*100);};
-}
+  
+  
+  
+  
+  
+  
+  
+  
 
-/* 4 Shape Code */
-function act4(){
-  const code=[["■","#FF2B2B","left"],["●","#1CB0F6","down"],["▲","#58CC02","up"],["★","#FFC800","right"],["♥","#FF6FB5","down-left"]];
-  const seq=[["■","#FF2B2B","left"],["▲","#58CC02","up"],["●","#1CB0F6","down"],["★","#FFC800","right"],["♥","#FF6FB5","down-left"],["▲","#58CC02","up"],["■","#FF2B2B","left"],["★","#FFC800","right"],["●","#1CB0F6","down"]];
-  const arrows=[["left","←"],["up","↑"],["down","↓"],["right","→"],["down-left","↙"]];
-  shell(`<div class="legend">${code.map(c=>`<span class="chip"><span style="color:${c[1]};font-size:22px">${c[0]}</span> = ${c[2]}</span>`).join("")}</div>
-  ${seq.map((s,i)=>`<div class="row" data-row="${i}" data-ans="${s[2]}"><span class="shape" style="color:${s[1]}">${s[0]}</span>${arrows.map(a=>`<button class="arrow" data-dir="${a[0]}" title="${a[0]}">${a[1]}</button>`).join("")}</div>`).join("")}`);
-  document.querySelectorAll("[data-row]").forEach(r=>r.querySelectorAll(".arrow").forEach(b=>b.onclick=()=>{r.querySelectorAll(".arrow").forEach(x=>x.classList.toggle("sel",x===b));r.dataset.pick=b.dataset.dir;}));
-  checker=()=>{const rows=[...document.querySelectorAll("[data-row]")];return Math.round(rows.filter(r=>r.dataset.pick===r.dataset.ans).length/rows.length*100);};
-}
+  /* Header */
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  .level-note{margin:8px 2px 0; color:var(--muted); font-weight:800; font-size:14px}
 
-/* 5 Complete */
-const SEG=[
- ["roof-left",5,1,2,4,"missing"],["roof-right",5,1,8,4,"given"],["wall-left",2,4,2,9,"missing"],
- ["wall-right",8,4,8,9,"missing"],["floor",2,9,8,9,"given"],["door-left",4,9,4,6,"missing"],
- ["door-right",6,9,6,6,"missing"],["door-top",4,6,6,6,"missing"],["chimney",7,2,7,4,"missing"],
- ["decoy-wing-left",2,6,0,6,"decoy"],["decoy-wing-right",8,6,10,6,"decoy"]];
-function act5(){
-  const on=new Set();
-  shell(`<svg id="svg" viewBox="-0.4 0 10.8 10"></svg><div class="ins">Tap a dashed line to switch it on. Tap again to switch it off.</div>`);
-  const svg=$("#svg");
-  function draw(){
-    let h=`<circle cx="7" cy="6" r="0.45" fill="#00B8D9" stroke="#111827" stroke-width="0.08"/>`;
-    SEG.forEach(s=>{
-      const [id,x1,y1,x2,y2,st]=s;
-      let stroke="#9CA3AF",dash='stroke-dasharray="0.25 0.18"',w=0.13;
-      if(st==="given"){stroke="#111827";dash="";w=0.16;}
-      if(on.has(id)){stroke=st==="decoy"?"#FF2B2B":"#58CC02";dash="";w=0.2;}
-      h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(0,0,0,0.01)" stroke-width="0.7" data-seg="${id}" data-st="${st}" style="cursor:pointer"/>`;
-      h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}" ${dash} pointer-events="none"/>`;
-    });
-    svg.innerHTML=h;
-    svg.querySelectorAll("[data-seg]").forEach(l=>l.onclick=()=>{if(l.dataset.st==="given")return;const id=l.dataset.seg;on.has(id)?on.delete(id):on.add(id);draw();});
+  /* Progress */
+  .progress-row{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 12px}
+  .progress-text{font-family:"Fredoka",sans-serif; font-weight:800; font-size:19px}
+  .progress-level{margin-left:auto; font-weight:900; color:var(--muted)}
+  .dots{display:flex; gap:2px; margin-left:auto}
+  .dot-btn{width:36px; height:44px; border:none; background:none; padding:0; display:flex; align-items:center; justify-content:center; border-radius:12px}
+  .dot{width:17px; height:17px; border-radius:50%; background:#D8C69A; border:2.5px solid #A68F5C; display:block}
+  .dot-btn.done .dot{background:var(--green); border-color:var(--green-dark)}
+  .dot-btn.current .dot{background:var(--blue); border-color:var(--blue-dark); box-shadow:0 0 0 3px var(--blue-soft)}
+  .results-link{min-height:44px; border:none; background:none; color:var(--blue-dark); font-weight:900; font-size:16px; padding:6px 8px; text-decoration:underline; text-underline-offset:3px}
+
+  /* Card */
+  #logicScreen .card{
+    background:var(--card); color:var(--ink); border:2.5px solid var(--line); border-radius:24px;
+    box-shadow:0 5px 0 var(--line); padding:20px 18px 22px; margin-bottom:14px;
   }
-  draw();
-  checker=()=>{const miss=SEG.filter(s=>s[5]==="missing"&&on.has(s[0])).length;const dec=SEG.filter(s=>s[5]==="decoy"&&on.has(s[0])).length;return Math.max(0,Math.round((miss-dec)/7*100));};
+  .card-head{display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap}
+  h2{font-family:"Fredoka","Nunito",sans-serif; font-size:28px; line-height:1.1; margin:0; flex:1; min-width:180px}
+  #logicScreen .score-chip{
+    background:var(--yellow-soft); border:2.5px solid var(--yellow); color:#5C4500;
+    font-weight:900; border-radius:999px; padding:5px 14px; font-size:16px; white-space:nowrap;
+  }
+  .instruction{font-size:19px; font-weight:800; margin:8px 0 14px}
+  #logicScreen .example{
+    background:var(--yellow-soft); border:2.5px dashed var(--orange); border-radius:18px;
+    padding:12px 14px 14px; margin-bottom:14px;
+  }
+  #logicScreen .example-tag{
+    display:inline-block; background:var(--orange); color:#2E1D00; font-weight:900; font-size:14px;
+    border-radius:999px; padding:2px 12px; margin-bottom:10px; letter-spacing:.4px;
+  }
+  .example-body{display:flex; align-items:center; gap:14px; flex-wrap:wrap; font-weight:800; font-size:16px}
+  .example-body>span{flex:0 1 auto; min-width:0}
+  @media (max-width:560px){
+    .wrap{padding:12px 10px 8px}
+    .card{padding:16px 12px 18px}
+    .color-grid{gap:2px}
+    .map-grid{gap:2px}
+    .progress-text{order:1}
+    .results-link{order:2; margin-left:auto}
+    .progress-level{order:2}
+    .dots{order:3; flex-basis:100%; margin-left:0; justify-content:space-between}
+    .dot-btn{width:34px; height:40px}
+  }
+  .hint{min-height:26px; font-weight:900; color:var(--blue-dark); font-size:17px; margin:14px 0 0; text-align:center}
+  .feedback{border-radius:16px; padding:12px 16px; font-weight:900; font-size:18px; margin-top:14px; text-align:center; scroll-margin-bottom:130px}
+  .feedback.good{background:var(--green-soft); border:2.5px solid var(--green); color:#1F4D00}
+  .feedback.try{background:var(--blue-soft); border:2.5px solid var(--blue); color:#084E73}
+
+  /* Bottom nav (in flow, so it never covers activity content) */
+  #logicScreen .bottom-nav{
+    display:flex; gap:10px; align-items:stretch;
+    background:var(--bg); border-top:2.5px solid var(--line);
+    padding:12px 2px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    margin:0 -2px;
+  }
+  #logicScreen .nav-btn{
+    min-height:56px; border-radius:18px; border:2.5px solid var(--line-dark); background:#fff; color:var(--ink);
+    font-weight:900; font-size:18px; padding:8px 20px; box-shadow:0 4px 0 var(--line-dark);
+    transition:transform .08s ease, box-shadow .08s ease;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+  }
+  .lock-hint{font-weight:900; color:var(--muted); font-size:16px; text-align:center; margin:0 0 10px}
+  .nav-btn:active:not(:disabled){transform:translateY(3px); box-shadow:0 1px 0 var(--line-dark)}
+  #logicScreen .check-btn{
+    flex:1; min-height:56px; border-radius:18px; border:2.5px solid var(--green-dark);
+    background:var(--green-dark); color:#fff; font-family:"Fredoka",sans-serif;
+    font-weight:800; font-size:22px; letter-spacing:.4px; box-shadow:0 4px 0 #245400;
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .check-btn:active{transform:translateY(3px); box-shadow:0 1px 0 #245400}
+
+  .mark-ok{box-shadow:inset 0 0 0 4px var(--ok) !important}
+  .mark-bad{box-shadow:inset 0 0 0 4px var(--bad) !important}
+  #logicScreen .badge{
+    position:absolute; top:1px; right:1px; width:17px; height:17px; border-radius:50%;
+    color:#fff; font-size:11px; font-weight:900; line-height:17px; text-align:center; pointer-events:none;
+  }
+  .badge.ok{background:var(--ok)} .badge.bad{background:var(--bad)}
+  .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+  /* 1 Color the Picture */
+  .palette{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px}
+  .swatch-wrap{display:flex; flex-direction:column; align-items:center; gap:3px}
+  #logicScreen .swatch{
+    width:54px; height:54px; border-radius:17px; border:3px solid #333; font-weight:900; font-size:22px;
+    box-shadow:0 3px 0 #333; transition:transform .08s ease;
+  }
+  .swatch.selected{outline:4px solid var(--blue-dark); outline-offset:2px}
+  .swatch-name{font-size:14px; font-weight:900; color:var(--muted)}
+  .color-grid{display:grid; gap:3px; width:min(100%,410px); margin:0 auto}
+  #logicScreen .color-cell{
+    position:relative; aspect-ratio:1; border:2px solid #B9A87F; border-radius:7px; padding:0;
+    font-weight:900; font-size:clamp(13px,4vw,19px); display:flex; align-items:center; justify-content:center;
+    min-height:0;
+  }
+  .mini-grid{display:grid; gap:2px; width:84px}
+  .mini-cell{aspect-ratio:1; border:1.5px solid #B9A87F; border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:13px; font-weight:900}
+
+  /* 2 Connect the Dots */
+  .chips{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-bottom:14px}
+  #logicScreen .chip{
+    width:44px; height:44px; border-radius:50%; border:3px solid #333; display:flex;
+    align-items:center; justify-content:center; font-weight:900; font-size:17px; position:relative;
+  }
+  .chip.next{outline:4px solid var(--blue-dark); outline-offset:2px}
+  .chip.done{opacity:.6}
+  .dots-stage{position:relative; width:min(100%,400px); aspect-ratio:1; margin:0 auto; background:#FDFBF4; border:2.5px solid var(--line); border-radius:20px}
+  .dots-stage svg{position:absolute; inset:0; width:100%; height:100%}
+  #logicScreen .dot-hit{
+    position:absolute; width:50px; height:50px; border-radius:50%; border:3.5px solid #333;
+    transform:translate(-50%,-50%); padding:0; box-shadow:0 3px 0 rgba(51,51,51,.55);
+  }
+  .dot-hit.tapped{outline:4px solid #fff; outline-offset:-8px}
+  #logicScreen .dot-hit .step-badge{
+    position:absolute; top:-9px; right:-9px; width:24px; height:24px; border-radius:50%;
+    background:#333; color:#fff; font-size:14px; font-weight:900; line-height:24px; text-align:center;
+  }
+  .dot-hit.mark-ok{border-color:var(--ok); box-shadow:0 0 0 4px var(--ok)}
+  .dot-hit.mark-bad{border-color:var(--bad); box-shadow:0 0 0 4px var(--bad)}
+  .tool-row{display:flex; gap:10px; justify-content:center; margin-top:14px; flex-wrap:wrap}
+  #logicScreen .tool-btn{
+    min-height:50px; border-radius:16px; border:2.5px solid var(--line-dark); background:#fff;
+    font-weight:900; font-size:17px; padding:8px 22px; box-shadow:0 3px 0 var(--line-dark);
+  }
+  .tool-btn:active:not(:disabled){transform:translateY(2px); box-shadow:0 1px 0 var(--line-dark)}
+
+  /* Number answer boxes (3 and 8): tap to type with the phone keyboard */
+  #logicScreen .answer-box{
+    position:relative; width:96px; min-height:58px; border-radius:16px; padding:6px 12px;
+    border:3px dashed var(--blue-dark); background:var(--blue-soft);
+    font-family:"Fredoka",sans-serif; font-weight:800; font-size:26px; color:var(--ink);
+    text-align:center; appearance:none; -webkit-appearance:none;
+  }
+  .answer-box::placeholder{color:var(--blue-dark); opacity:1}
+  .answer-box:focus{outline:4px solid var(--yellow); outline-offset:1px; background:#fff}
+  .answer-box.filled{border-style:solid; background:#fff}
+
+  /* 3 Picture Sums */
+  .key-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:16px}
+  #logicScreen .key-chip{
+    display:flex; align-items:center; gap:7px; background:#fff; border:2.5px solid var(--line-dark);
+    border-radius:16px; padding:6px 14px 6px 8px; font-weight:900; font-size:20px;
+  }
+  .baskets{display:grid; grid-template-columns:1fr; gap:12px}
+  @media (min-width:560px){ .baskets{grid-template-columns:1fr 1fr} }
+  #logicScreen .basket{
+    position:relative; border:2.5px solid var(--line); border-radius:20px; padding:14px;
+    background:#FDFBF4; display:flex; flex-direction:column; align-items:center; gap:10px;
+  }
+  .basket.mark-ok{border-color:var(--ok)} .basket.mark-bad{border-color:var(--bad)}
+  .basket-label{font-weight:900; color:var(--muted); font-size:15px}
+  .basket-pics{display:flex; gap:6px; flex-wrap:wrap; justify-content:center; min-height:52px; align-items:center}
+  .basket-total{font-weight:900; font-size:18px}
+
+  /* 4 Shape Code */
+  .code-seq{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:6px 0 4px}
+  .code-item{display:flex; flex-direction:column; align-items:center; gap:7px}
+  #logicScreen .code-answer{
+    position:relative; width:56px; height:56px; border-radius:16px; padding:0;
+    border:3px dashed var(--blue-dark); background:var(--blue-soft);
+    font-size:30px; font-weight:900; color:var(--blue-dark); line-height:1;
+  }
+  .code-answer.selected{outline:4px solid var(--yellow); outline-offset:1px; background:#fff}
+  .code-answer.filled{border-style:solid; background:#fff; color:var(--ink)}
+  .arrow-picker{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; width:min(100%,360px); margin:18px auto 0}
+  #logicScreen .arrow-btn{
+    min-height:62px; border-radius:18px; border:2.5px solid var(--purple); background:#F3EAFE;
+    font-size:34px; font-weight:900; color:#5B2EA6; box-shadow:0 3px 0 var(--purple); line-height:1;
+  }
+  .arrow-btn:active{transform:translateY(2px); box-shadow:0 1px 0 var(--purple)}
+
+  /* 5 Complete the Picture */
+  .complete-flex{display:flex; gap:14px; align-items:flex-start}
+  .complete-col{flex:1; min-width:0}
+  .complete-label{font-family:"Fredoka",sans-serif; font-weight:800; font-size:18px; text-align:center; margin-bottom:8px}
+  .line-stage{position:relative; width:100%; aspect-ratio:1; background:#FDFBF4; border:2.5px solid var(--line); border-radius:18px}
+  .line-stage svg{position:absolute; inset:0; width:100%; height:100%}
+  #logicScreen .line-hit{
+    position:absolute; height:36px; border:none; background:transparent; padding:0; border-radius:18px;
+    transform:translate(-50%,-50%);
+  }
+  .line-hit:focus-visible{outline:3px solid var(--blue-dark); outline-offset:-3px}
+
+  /* 6 Treasure Map */
+  .map-grid{display:grid; gap:3px; width:min(100%,470px); margin:0 auto}
+  .map-head{display:flex; align-items:center; justify-content:center; font-weight:900; font-size:16px; color:var(--muted); min-height:26px}
+  #logicScreen .map-cell{
+    position:relative; aspect-ratio:1; border:2px solid #9FBFD6; border-radius:8px; padding:0;
+    background:#EFF8FE; display:flex; align-items:center; justify-content:center; min-height:0;
+  }
+  .map-cell.alt{background:#FFFFFF}
+  .q-list{display:flex; flex-direction:column; gap:9px; margin-top:16px}
+  #logicScreen .q-row{
+    display:flex; align-items:center; gap:10px; min-height:64px; width:100%;
+    border:2.5px solid var(--line); background:#fff; border-radius:16px; padding:8px 12px;
+    font-weight:900; font-size:17px;
+  }
+  .q-row.mark-ok{border-color:var(--ok)} .q-row.mark-bad{border-color:var(--bad)}
+  #logicScreen .q-row .q-num{
+    width:30px; height:30px; border-radius:50%; background:var(--yellow); border:2.5px solid #333;
+    display:flex; align-items:center; justify-content:center; font-size:16px; flex:none;
+  }
+  .q-row .q-text{flex:1; min-width:0}
+  .q-row .q-ans{margin-left:auto; color:var(--blue-dark); white-space:nowrap}
+  .q-mark{font-size:22px; font-weight:900; flex:none}
+  .q-mark.ok{color:var(--ok)} .q-mark.bad{color:var(--bad)}
+  /* Coordinate answer box: tap to type the square, like B2 */
+  #logicScreen .coord-input{
+    width:84px; min-height:52px; flex:none; border-radius:14px; padding:6px 8px;
+    border:3px dashed var(--blue-dark); background:var(--blue-soft);
+    font-family:"Fredoka",sans-serif; font-weight:800; font-size:26px; color:var(--ink);
+    text-align:center; letter-spacing:2px; text-transform:uppercase;
+    appearance:none; -webkit-appearance:none;
+  }
+  .coord-input::placeholder{color:var(--blue-dark); opacity:1}
+  .coord-input:focus{outline:4px solid var(--yellow); outline-offset:1px; background:#fff}
+  .coord-input.filled{border-style:solid; background:#fff}
+  #logicScreen .coord-example{
+    display:inline-flex; align-items:center; justify-content:center; min-width:64px; min-height:44px;
+    border:3px solid var(--blue-dark); border-radius:13px; background:#fff; padding:2px 10px;
+    font-family:"Fredoka",sans-serif; font-weight:800; font-size:24px; letter-spacing:2px; vertical-align:middle;
+  }
+  .choice-row{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:14px}
+  #logicScreen .choice-btn{
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
+    min-width:78px; min-height:78px; border-radius:18px; border:2.5px solid var(--line-dark);
+    background:#fff; font-weight:900; font-size:16px; padding:8px 10px; box-shadow:0 3px 0 var(--line-dark);
+  }
+  .choice-btn.selected{border-color:var(--blue-dark); background:var(--blue-soft); outline:3px solid var(--blue)}
+
+  /* 7 Build the Picture */
+  .build-stage{position:relative; width:min(100%,470px); margin:0 auto; background:#FDFBF4; border:2.5px solid var(--line); border-radius:20px}
+  .build-stage svg{display:block; width:100%; height:auto}
+  #logicScreen .slot-hit{
+    position:absolute; border:none; background:transparent; padding:0; border-radius:14px;
+    transform:translate(-50%,-50%);
+  }
+  .slot-hit.ready{box-shadow:inset 0 0 0 3px rgba(7,78,115,.55)}
+  .slot-hit:focus-visible{outline:3px solid var(--blue-dark); outline-offset:-3px}
+  .tray{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:16px}
+  #logicScreen .piece-btn{
+    width:82px; height:82px; border-radius:18px; border:2.5px solid var(--line-dark); background:#fff;
+    padding:7px; box-shadow:0 3px 0 var(--line-dark); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  }
+  .piece-btn svg{width:52px; height:52px}
+  .piece-btn .piece-name{font-size:12px; font-weight:900; color:var(--muted); line-height:1.1}
+  .piece-btn.selected{border-color:var(--blue-dark); background:var(--blue-soft); outline:3px solid var(--blue)}
+  .tray-label{text-align:center; font-weight:900; color:var(--muted); margin:16px 0 0; font-size:15px}
+
+  /* 8 Number Path */
+  .path-meta{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-bottom:16px}
+  #logicScreen .meta-chip{
+    border-radius:999px; padding:6px 18px; font-weight:900; font-size:18px; border:2.5px solid #333;
+  }
+  .meta-chip.start{background:var(--blue-soft); color:var(--blue-dark); border-color:var(--blue-dark)}
+  .meta-chip.target{background:var(--yellow-soft); color:#5C4500; border-color:var(--yellow)}
+  .path-rows{display:flex; flex-direction:column; width:min(100%,520px); margin:0 auto}
+  .path-row{display:flex; align-items:center}
+  .path-row.rtl{flex-direction:row-reverse}
+  #logicScreen .path-box{
+    position:relative; flex:none; width:clamp(48px,14vw,60px); height:clamp(48px,14vw,60px);
+    border-radius:16px; padding:0; display:flex; align-items:center; justify-content:center;
+    font-family:"Fredoka",sans-serif; font-weight:800; font-size:clamp(19px,5.5vw,25px);
+  }
+  .path-box.given{background:var(--blue); border:3px solid var(--blue-dark); color:#fff}
+  input.path-box{text-align:center; appearance:none; -webkit-appearance:none; color:var(--ink)}
+  input.path-box::placeholder{color:var(--blue-dark); opacity:1}
+  .path-box.blank{border:3px dashed var(--blue-dark); background:var(--blue-soft)}
+  .path-box.blank.filled{border-style:solid; background:#fff}
+  .path-box.blank:focus{outline:4px solid var(--yellow); outline-offset:1px; background:#fff}
+  .path-box.final{border-color:var(--orange)}
+  .connector{flex:1; min-width:26px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0}
+  .connector .op{font-weight:900; font-size:16px; color:#5B2EA6; background:#F3EAFE; border:2px solid var(--purple); border-radius:999px; padding:0 8px; line-height:1.35; white-space:nowrap}
+  .connector .arr{font-size:20px; font-weight:900; color:var(--muted); line-height:1.1}
+  .turn{display:flex; align-items:center; gap:8px; height:44px}
+  .turn .op{font-weight:900; font-size:16px; color:#5B2EA6; background:#F3EAFE; border:2px solid var(--purple); border-radius:999px; padding:0 8px; line-height:1.35}
+  .turn .arr{font-size:22px; font-weight:900; color:var(--muted)}
+  .turn.right{justify-content:flex-end; padding-right:14px}
+  .turn.left{justify-content:flex-start; padding-left:14px}
+
+  /* Summary */
+  .total-hero{text-align:center; padding:8px 0 4px}
+  .total-num{font-family:"Fredoka",sans-serif; font-size:64px; font-weight:800; line-height:1; color:var(--green-dark)}
+  .total-label{font-weight:900; color:var(--muted); font-size:17px}
+  .praise{text-align:center; font-size:20px; font-weight:900; margin:10px 0 18px}
+  .summary-list{display:flex; flex-direction:column; gap:9px}
+  #logicScreen .summary-row{
+    display:flex; align-items:center; gap:12px; width:100%; text-align:left; min-height:58px;
+    border:2.5px solid var(--line); background:#FDFBF4; border-radius:16px; padding:9px 14px;
+    font-weight:900; font-size:17px;
+  }
+  #logicScreen .summary-row .s-num{
+    width:32px; height:32px; border-radius:50%; background:var(--blue-soft); border:2.5px solid var(--blue-dark);
+    color:var(--blue-dark); display:flex; align-items:center; justify-content:center; flex:none; font-size:16px;
+  }
+  .summary-row .s-score{margin-left:auto; white-space:nowrap}
+  .s-score.good{color:var(--green-dark)} .s-score.mid{color:#6B4A00} .s-score.low{color:var(--red-dark)} .s-score.none{color:var(--muted); font-size:15px}
+
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important}
+    .swatch.selected{transform:none}
+  }
+
+      #logicScreen .q-row .q-text{font-size:17px; margin:0}
+      #logicScreen{--muted:#4A4232}
+      @media (prefers-color-scheme: dark){
+        #logicScreen .lock-hint{color:var(--ink-soft)}
+        #logicScreen .progress-level{color:var(--ink-soft)}
+        #logicScreen .results-link{color:var(--blue)}
+        #logicScreen .bottom-nav{background:transparent}
+      }
+
+    
+      .mockup-banner{position:relative;z-index:5;max-width:560px;margin:14px auto 0;padding:10px 14px;border-radius:14px;background:#FF9600;color:#1F1F1F;font-weight:900;text-align:center;font-family:'Nunito',sans-serif}
+    </style>
+  </head>
+  <body>
+    <div class="mockup-banner">MOCKUP untuk tes &amp; ACC Boss — set Sunday Logic Minggu 27 Desember 2026, skor TIDAK tercatat</div>
+    <!-- ================= SUNDAY LOGIC ================= -->
+    <main id="logicScreen" class="wrap">
+      <div class="quiz-top">
+        <button class="quiz-close" id="logicClose" aria-label="Keluar dari Logic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+        <h2 class="logic-title">Sunday Logic</h2>
+        <span class="logic-level-chip" id="logicLevelChip">Level 1</span>
+      </div>
+      <div id="logicApp"></div>
+    </main>
+    <script>
+    /* Mockup Week 9: renderer + CSS disalin persis dari web utama
+       (misi-harian-anak, sesi Logic 20 Des 2026). Hanya data sesi diganti
+       set 27 Des; tanpa login/Firestore, skor tidak disimpan. */
+    var db = {hasil:{}};
+    function skorResmi(h){ return h && typeof h.skorPertama === "number" ? h.skorPertama : null; }
+    function tampil(){}
+    function renderDashboard(){}
+    function selesaiLogic(){ /* mockup: tidak menyimpan skor */ }
+    const LOGIC_SESSIONS = [{"id": "2026-12-27", "mapel": "Logic", "subj": "logic", "level": 1, "intro": "Sunday is Logic day! Eight fun brain games are waiting for you: coloring, dots, picture sums, codes, maps, and more. Take your time and have fun!", "activities": {"color": {"palette": [{"name": "Cyan", "hex": "#00B8D9", "text": "#1F1F1F"}, {"name": "Orange", "hex": "#FF9600", "text": "#1F1F1F"}, {"name": "Yellow", "hex": "#FFC800", "text": "#1F1F1F"}, {"name": "Green", "hex": "#58CC02", "text": "#1F1F1F"}, {"name": "Pink", "hex": "#FF6FB5", "text": "#1F1F1F"}], "rows": ["1111111115", "1122211511", "1222223111", "2232222211", "2232222221", "2232222211", "1222223111", "1122211411", "1111111411", "5111111411"]}, "dots": {"points": [[160, 32], [160, 192], [256, 192], [224, 288], [96, 288], [64, 192], [160, 192], [160, 96], [224, 192], [160, 32]], "decoys": [{"point": [32, 32], "name": "black", "hex": "#222222", "text": "#fff"}, {"point": [288, 64], "name": "gray", "hex": "#9AA0A6", "text": "#fff"}, {"point": [32, 288], "name": "silver", "hex": "#C0C6CE", "text": "#333"}]}, "sums": {"key": {"apple": 3, "banana": 5, "grape": 7, "pear": 10}, "baskets": [["apple", "apple", "banana"], ["grape", "grape", "apple"], ["pear", "banana", "banana"], ["pear", "grape", "apple", "apple", "apple"], ["pear", "pear"]], "reverse": {"basket": 4, "unknown": "apple", "total": 29, "count": true, "label": "A basket has 2 pears and some apples. The total is 29. How many apples are there?"}}, "code": {"key": [{"shape": "circle", "color": "#FF2B2B", "colorName": "red", "arrow": "down"}, {"shape": "square", "color": "#0066FF", "colorName": "blue", "arrow": "left"}, {"shape": "triangle", "color": "#FFD400", "colorName": "yellow", "arrow": "up"}, {"shape": "star", "color": "#00B050", "colorName": "green", "arrow": "right"}, {"shape": "heart", "color": "#A560E8", "colorName": "purple", "arrow": "down-left"}], "seq": [1, 2, 0, 3, 4, 2, 1, 3, 0]}, "complete": {"segments": [{"a": [90, 19], "b": [30, 76], "kind": "missing"}, {"a": [90, 19], "b": [150, 76], "kind": "present"}, {"a": [30, 76], "b": [30, 171], "kind": "missing"}, {"a": [150, 76], "b": [150, 171], "kind": "missing"}, {"a": [30, 171], "b": [150, 171], "kind": "present"}, {"a": [70, 171], "b": [70, 114], "kind": "missing"}, {"a": [110, 171], "b": [110, 114], "kind": "missing"}, {"a": [70, 114], "b": [110, 114], "kind": "missing"}, {"a": [130, 114], "b": [130, 114], "kind": "present", "circle": 16}, {"a": [130, 38], "b": [130, 76], "kind": "missing"}, {"a": [30, 114], "b": [10, 114], "kind": "decoy"}, {"a": [150, 114], "b": [190, 114], "kind": "decoy"}]}, "treasure": {"size": 9, "items": [{"name": "apple", "col": 2, "row": 2}, {"name": "banana", "col": 6, "row": 1}, {"name": "grape", "col": 4, "row": 5}, {"name": "pear", "col": 1, "row": 7}, {"name": "lemon", "col": 7, "row": 6}, {"name": "melon", "col": 0, "row": 4}, {"name": "peach", "col": 8, "row": 3}, {"name": "plum", "col": 5, "row": 8}], "questions": [{"type": "find", "item": 0}, {"type": "find", "item": 1}, {"type": "find", "item": 2}, {"type": "find", "item": 3}, {"type": "find", "item": 4}, {"type": "find", "item": 5}, {"type": "find", "item": 6}, {"type": "reverse", "col": 5, "row": 8, "choices": [7, 6, 4, 2]}]}, "build": {"viewBox": [320, 240], "slots": [{"id": "sun", "name": "Yellow sun", "color": "#FFC800", "shape": {"kind": "circle", "cx": 42, "cy": 40, "r": 24}}, {"id": "cloud", "name": "Cyan cloud", "color": "#00B8D9", "shape": {"kind": "ellipse", "cx": 252, "cy": 42, "rx": 42, "ry": 20}}, {"id": "sail-big", "name": "Red big sail", "color": "#FF2B2B", "shape": {"kind": "poly", "points": "168,34 168,150 238,150"}}, {"id": "sail-small", "name": "Purple small sail", "color": "#A560E8", "shape": {"kind": "poly", "points": "152,58 152,150 98,150"}}, {"id": "mast", "name": "Brown mast", "color": "#965A28", "shape": {"kind": "poly", "points": "154,26 166,26 166,162 154,162"}}, {"id": "flag", "name": "Pink flag", "color": "#FF6FB5", "shape": {"kind": "poly", "points": "166,26 196,36 166,48"}}, {"id": "hull", "name": "Orange boat hull", "color": "#FF9600", "shape": {"kind": "poly", "points": "78,162 242,162 218,200 102,200"}}, {"id": "wave", "name": "Blue wave", "color": "#1CB0F6", "shape": {"kind": "poly", "points": "30,214 62,200 94,214 126,200 158,214 190,200 222,214 254,200 290,214 290,230 30,230"}}], "decoys": [{"id": "decoy-star", "name": "Green star", "color": "#58CC02", "shape": {"kind": "poly", "points": "40,4 49,29 76,30 55,46 62,72 40,57 18,72 25,46 4,30 31,29"}}, {"id": "decoy-heart", "name": "Black heart", "color": "#333333", "shape": {"kind": "poly", "points": "40,70 12,42 8,22 20,10 34,16 40,26 46,16 60,10 72,22 68,42"}}], "tray": ["sail-small", "decoy-star", "hull", "sun", "mast", "sail-big", "cloud", "flag", "decoy-heart", "wave"], "decor": ""}, "path": {"start": 8, "ops": [["+", 6], ["x", 2], ["-", 10], ["+", 17], ["-", 15], ["x", 2], ["+", 12], ["-", 20], ["+", 9], ["x", 2], ["-", 25], ["+", 18], ["-", 13], ["x", 2], ["-", 30], ["+", 21]]}}}];
+let logicAktif = null;
+function lgIcon(name, size){
+  size = size || 48;
+  var inner = "";
+  if(name === "apple"){
+    inner = '<path d="M24 15 C20 8 10 10 10 22 C10 34 18 42 24 42 C30 42 38 34 38 22 C38 10 28 8 24 15 Z" fill="#FF2B2B" stroke="#333" stroke-width="2.5"/>'
+      + '<path d="M24 14 C24 10 26 7 29 5" fill="none" stroke="#7A4A21" stroke-width="3" stroke-linecap="round"/>'
+      + '<ellipse cx="33" cy="8" rx="7" ry="4" fill="#00B050" stroke="#333" stroke-width="2" transform="rotate(-25 33 8)"/>';
+  } else if(name === "star"){
+    inner = '<polygon points="24,4 30,18 45,19 33,29 37,44 24,35 11,44 15,29 3,19 18,18" fill="#FFD400" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>';
+  } else if(name === "heart"){
+    inner = '<path d="M24 42 C8 30 6 18 13 11 C19 6 24 10 24 16 C24 10 29 6 35 11 C42 18 40 30 24 42 Z" fill="#FF4FA3" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>';
+  } else if(name === "moon"){
+    inner = '<path d="M34 7 A19 19 0 1 0 34 41 A20 20 0 0 1 34 7 Z" fill="#A560E8" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>';
+  } else if(name === "fish"){
+    inner = '<polygon points="31,24 45,11 45,37" fill="#FF7A00" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<ellipse cx="19" cy="24" rx="16" ry="11" fill="#0066FF" stroke="#333" stroke-width="2.5"/>'
+      + '<circle cx="13" cy="21" r="3" fill="#fff" stroke="#333" stroke-width="1.8"/><circle cx="13" cy="21" r="1.4" fill="#333"/>';
+  } else if(name === "flower"){
+    inner = '<circle cx="24" cy="11" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="36" cy="20" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="32" cy="34" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="16" cy="34" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="12" cy="20" r="8" fill="#FF4FA3" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="24" cy="24" r="7" fill="#FFD400" stroke="#333" stroke-width="2.2"/>';
+  } else if(name === "sun"){
+    var rays = "";
+    for(var i=0;i<8;i++){
+      var a = i*Math.PI/4;
+      rays += '<line x1="'+(24+13*Math.cos(a)).toFixed(1)+'" y1="'+(24+13*Math.sin(a)).toFixed(1)
+        + '" x2="'+(24+20*Math.cos(a)).toFixed(1)+'" y2="'+(24+20*Math.sin(a)).toFixed(1)
+        + '" stroke="#FF7A00" stroke-width="4" stroke-linecap="round"/>';
+    }
+    inner = rays + '<circle cx="24" cy="24" r="11" fill="#FFD400" stroke="#333" stroke-width="2.5"/>';
+  } else if(name === "leaf"){
+    inner = '<path d="M10 38 C10 18 24 8 40 8 C40 27 29 40 12 40 C11 40 10 39 10 38 Z" fill="#00B050" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M13 37 C20 28 28 19 37 12" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"/>';
+  } else if(name === "ball"){
+    inner = '<circle cx="24" cy="24" r="18" fill="#FFFFFF" stroke="#333" stroke-width="2.5"/>'
+      + '<path d="M7 17 A18 18 0 0 1 41 17 L24 24 Z" fill="#FF2B2B" stroke="#333" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M9 35 A18 18 0 0 0 39 35 L24 24 Z" fill="#0066FF" stroke="#333" stroke-width="2.2" stroke-linejoin="round"/>';
+  } else if(name === "crown"){
+    inner = '<polygon points="6,36 6,16 16,26 24,10 32,26 42,16 42,36" fill="#FFD400" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<rect x="6" y="36" width="36" height="6" rx="2" fill="#FF9600" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="24" cy="29" r="3.5" fill="#FF2B2B" stroke="#333" stroke-width="1.8"/>';
+  } else if(name === "key"){
+    inner = '<circle cx="16" cy="16" r="10" fill="#FFD400" stroke="#333" stroke-width="2.5"/>'
+      + '<circle cx="16" cy="16" r="4" fill="#FFFFFF" stroke="#333" stroke-width="2"/>'
+      + '<path d="M23 23 L40 40 M33 33 L40 28 M38 38 L44 33" fill="none" stroke="#FF9600" stroke-width="6" stroke-linecap="round"/>'
+      + '<path d="M23 23 L40 40 M33 33 L40 28 M38 38 L44 33" fill="none" stroke="#333" stroke-width="1.6" stroke-linecap="round" opacity=".35"/>';
+  } else if(name === "bell"){
+    inner = '<path d="M24 8 C15 8 12 16 12 26 L12 34 L8 40 L40 40 L36 34 L36 26 C36 16 33 8 24 8 Z" fill="#FFD400" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<circle cx="24" cy="44" r="4" fill="#FF7A00" stroke="#333" stroke-width="2"/>'
+      + '<rect x="12" y="32" width="24" height="5" fill="#FF9600"/>';
+  } else if(name === "kite"){
+    inner = '<polygon points="24,4 38,20 24,38 10,20" fill="#FF4FA3" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<polygon points="24,4 38,20 24,20" fill="#00B8D9"/>'
+      + '<polygon points="10,20 24,20 24,38" fill="#FFD400"/>'
+      + '<path d="M24 38 C20 42 28 44 24 47" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"/>';
+  } else if(name === "cloud"){
+    inner = '<path d="M14 38 a9 9 0 0 1 -1-17.9 A13 13 0 0 1 38 16 a10 10 0 0 1 -2 22 Z" fill="#4FC3F7" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>';
+  } else if(name === "boat"){
+    inner = '<polygon points="24,5 24,27 38,27" fill="#FFD400" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<polygon points="21,12 21,27 10,27" fill="#FF4FA3" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M6 32 L42 32 L36 43 L12 43 Z" fill="#0066FF" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>';
+  } else if(name === "tree"){
+    inner = '<rect x="21" y="30" width="6" height="13" fill="#7A4A21" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="24" cy="17" r="13" fill="#00B050" stroke="#333" stroke-width="2.5"/>'
+      + '<circle cx="15" cy="25" r="8" fill="#00B050" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="33" cy="25" r="8" fill="#00B050" stroke="#333" stroke-width="2.2"/>';
+  } else if(name === "balloon"){
+    inner = '<ellipse cx="24" cy="17" rx="13" ry="15" fill="#FF2B2B" stroke="#333" stroke-width="2.5"/>'
+      + '<polygon points="21,31 27,31 24,36" fill="#FF2B2B" stroke="#333" stroke-width="2.2" stroke-linejoin="round"/>'
+      + '<path d="M24 36 C20 40 28 42 24 47" fill="none" stroke="#333" stroke-width="2.2" stroke-linecap="round"/>';
+  } else if(name === "banana"){
+    inner = '<path d="M14 6 C12 26 24 40 44 42 C28 46 8 34 7 14 C7 9 10 6 14 6 Z" fill="#FFD400" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M15 12 C15 26 24 35 37 38" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" opacity=".45"/>';
+  } else if(name === "grape"){
+    inner = '<path d="M24 12 C24 8 26 6 29 4" fill="none" stroke="#7A4A21" stroke-width="3" stroke-linecap="round"/>'
+      + '<ellipse cx="33" cy="8" rx="7" ry="4" fill="#00B050" stroke="#333" stroke-width="2" transform="rotate(-25 33 8)"/>'
+      + '<circle cx="17" cy="18" r="7" fill="#A560E8" stroke="#333" stroke-width="2.2"/><circle cx="31" cy="18" r="7" fill="#A560E8" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="13" cy="29" r="7" fill="#A560E8" stroke="#333" stroke-width="2.2"/><circle cx="24" cy="29" r="7" fill="#A560E8" stroke="#333" stroke-width="2.2"/><circle cx="35" cy="29" r="7" fill="#A560E8" stroke="#333" stroke-width="2.2"/>'
+      + '<circle cx="24" cy="40" r="7" fill="#A560E8" stroke="#333" stroke-width="2.2"/>';
+  } else if(name === "pear"){
+    inner = '<path d="M24 14 C24 8 28 5 32 5 C32 10 28 13 24 14 Z" fill="#00B050" stroke="#333" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M24 12 C20 12 18 18 17 23 C12 27 10 31 10 35 C10 41 16 45 24 45 C32 45 38 41 38 35 C38 31 36 27 31 23 C30 18 28 12 24 12 Z" fill="#58CC02" stroke="#333" stroke-width="2.5" stroke-linejoin="round"/>'
+      + '<path d="M24 12 C24 9 25 7 27 5" fill="none" stroke="#7A4A21" stroke-width="3" stroke-linecap="round"/>';
+  } else if(name === "lemon"){
+    inner = '<ellipse cx="24" cy="26" rx="17" ry="13" fill="#FFD400" stroke="#333" stroke-width="2.5" transform="rotate(-30 24 26)"/>'
+      + '<ellipse cx="34" cy="12" rx="7" ry="4" fill="#00B050" stroke="#333" stroke-width="2" transform="rotate(-25 34 12)"/>';
+  } else if(name === "melon"){
+    inner = '<circle cx="24" cy="27" r="17" fill="#00B050" stroke="#333" stroke-width="2.5"/>'
+      + '<path d="M14 14 C10 22 10 32 14 40 M24 10 C20 20 20 34 24 44 M34 14 C38 22 38 32 34 40" fill="none" stroke="#0B6E2F" stroke-width="2.6" stroke-linecap="round"/>'
+      + '<path d="M24 10 C24 7 26 5 29 4" fill="none" stroke="#7A4A21" stroke-width="3" stroke-linecap="round"/>';
+  } else if(name === "peach"){
+    inner = '<circle cx="24" cy="28" r="16" fill="#FF9E7A" stroke="#333" stroke-width="2.5"/>'
+      + '<path d="M24 13 C20 20 20 36 24 44" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" opacity=".5"/>'
+      + '<ellipse cx="32" cy="10" rx="7" ry="4" fill="#00B050" stroke="#333" stroke-width="2" transform="rotate(-25 32 10)"/>';
+  } else if(name === "plum"){
+    inner = '<circle cx="24" cy="28" r="16" fill="#7B2CBF" stroke="#333" stroke-width="2.5"/>'
+      + '<path d="M24 13 C20 20 20 36 24 44" fill="none" stroke="#333" stroke-width="2" stroke-linecap="round" opacity=".5"/>'
+      + '<ellipse cx="32" cy="10" rx="7" ry="4" fill="#00B050" stroke="#333" stroke-width="2" transform="rotate(-25 32 10)"/>';
+
+  }
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+'</svg>';
 }
 
-/* 6 Treasure Map */
-function act6(){
-  const objs={C3:"🍎",G2:"🍌",E6:"🍇",B8:"🍐",H7:"🍋",A5:"🍈",I4:"🍑",F9:"🫐"};
-  const qs=[["apple","🍎","C3"],["banana","🍌","G2"],["grape","🍇","E6"],["pear","🍐","B8"],["lemon","🍋","H7"],["melon","🍈","A5"],["peach","🍑","I4"]];
-  let h=`<div class="map"><span></span>${"ABCDEFGHI".split("").map(c=>`<span class="hd">${c}</span>`).join("")}`;
-  for(let r=1;r<=9;r++){h+=`<span class="hd">${r}</span>`;for(const c of "ABCDEFGHI"){h+=`<span class="sq">${objs[c+r]||""}</span>`;}}
-  h+=`</div>`;
-  shell(h+qs.map(q=>`<div class="row"><b>${q[1]} ${q[0]} is at</b><input type="text" autocapitalize="characters" data-ans="${q[2]}" placeholder="B2"></div>`).join("")
-  +`<div class="ins"><b>Reverse:</b> What is at F9?</div><div class="palette" id="rev">${["plum","peach","lemon","grape"].map(c=>`<button class="choice" data-c="${c}">${c}</button>`).join("")}</div>`);
-  let pick="";
-  document.querySelectorAll("#rev .choice").forEach(b=>b.onclick=()=>{pick=b.dataset.c;document.querySelectorAll("#rev .choice").forEach(x=>x.classList.toggle("sel",x===b));});
-  const norm=v=>{v=v.trim().toUpperCase();const m=v.match(/^(\d)([A-I])$/);return m?m[2]+m[1]:v;};
-  checker=()=>{const ins2=[...document.querySelectorAll("[data-ans]")];let ok=ins2.filter(i=>norm(i.value)===i.dataset.ans).length;if(pick==="plum")ok++;return Math.round(ok/8*100);};
+function lgShapeSVG(shape, color, size){
+  size = size || 48;
+  var inner = "";
+  if(shape === "circle") inner = '<circle cx="24" cy="24" r="17" fill="'+color+'" stroke="#333" stroke-width="3"/>';
+  else if(shape === "square") inner = '<rect x="8" y="8" width="32" height="32" rx="4" fill="'+color+'" stroke="#333" stroke-width="3"/>';
+  else if(shape === "triangle") inner = '<polygon points="24,7 42,40 6,40" fill="'+color+'" stroke="#333" stroke-width="3" stroke-linejoin="round"/>';
+  else if(shape === "star") inner = '<polygon points="24,4 30,18 45,19 33,29 37,44 24,35 11,44 15,29 3,19 18,18" fill="'+color+'" stroke="#333" stroke-width="3" stroke-linejoin="round"/>';
+  else if(shape === "diamond") inner = '<polygon points="24,5 42,24 24,43 6,24" fill="'+color+'" stroke="#333" stroke-width="3" stroke-linejoin="round"/>';
+  else if(shape === "heart") inner = '<path d="M24 42 C8 30 6 18 13 11 C19 6 24 10 24 16 C24 10 29 6 35 11 C42 18 40 30 24 42 Z" fill="'+color+'" stroke="#333" stroke-width="3" stroke-linejoin="round"/>';
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+inner+'</svg>';
 }
 
-/* 7 Build */
-function act7(){
-  const pieces=[
-   ["sail-big","Red big sail","#FF2B2B","▲"],["sail-small","Purple small sail","#A560E8","▲"],
-   ["mast","Brown mast","#965A28","▮"],["hull","Orange boat hull","#FF9600","⛵"],
-   ["flag","Pink flag","#FF6FB5","⚑"],["sun","Yellow sun","#FFC800","☀"],
-   ["cloud","Cyan cloud","#00B8D9","☁"],["wave","Blue wave","#1CB0F6","〰"],
-   ["decoy-star","Green star","#58CC02","★"],["decoy-heart","Black heart","#333333","♥"]];
-  const slots=[
-   ["sail-big","Red big sail","#FF2B2B","right:16%;top:24%;width:30%;height:34%"],
-   ["sail-small","Purple small sail","#A560E8","left:16%;top:32%;width:24%;height:26%"],
-   ["mast","Brown mast","#965A28","left:46%;top:16%;width:9%;height:48%"],
-   ["hull","Orange boat hull","#FF9600","left:20%;bottom:14%;width:60%;height:16%"],
-   ["flag","Pink flag","#FF6FB5","left:53%;top:4%;width:20%;height:11%"],
-   ["sun","Yellow sun","#FFC800","right:3%;top:3%;width:19%;height:17%"],
-   ["cloud","Cyan cloud","#00B8D9","left:3%;top:4%;width:24%;height:14%"],
-   ["wave","Blue wave","#1CB0F6","left:14%;bottom:2%;width:72%;height:10%"]];
-  let sel=null; const placed={};
-  shell(`<div class="scene">${slots.map(s=>`<button class="slot" data-slot="${s[0]}" style="${s[3]};border-color:${s[2]};background:${s[2]}33">${s[1]} place</button>`).join("")}</div>
-  <div class="tray">${pieces.map(p=>`<button class="piece" data-piece="${p[0]}" style="background:${p[2]}33"><span style="color:${p[2]};font-size:20px">${p[3]}</span> ${p[1]}</button>`).join("")}</div>`);
-  document.querySelectorAll("[data-piece]").forEach(b=>b.onclick=()=>{sel=b.dataset.piece;document.querySelectorAll("[data-piece]").forEach(x=>x.classList.toggle("sel",x===b));});
-  document.querySelectorAll("[data-slot]").forEach(sl=>sl.onclick=()=>{
-    if(!sel)return;
-    const p=pieces.find(x=>x[0]===sel);
-    placed[sl.dataset.slot]=sel;
-    sl.style.background=p[2]; sl.style.color="#fff"; sl.textContent=p[1];
-    document.querySelectorAll("[data-piece]").forEach(x=>x.classList.toggle("used",Object.values(placed).includes(x.dataset.piece)));
-    sel=null;document.querySelectorAll("[data-piece]").forEach(x=>x.classList.remove("sel"));
+var LG_ARROWS = { left:"\u2190", right:"\u2192", up:"\u2191", down:"\u2193", "up-right":"\u2197", "down-left":"\u2199" };
+var LG_ARROW_NAMES = { left:"Left arrow", right:"Right arrow", up:"Up arrow", down:"Down arrow", "up-right":"Up-right arrow", "down-left":"Down-left arrow" };
+
+var LG_DOT_COLORS = [
+  {name:"red", hex:"#FF2B2B", text:"#1F1F1F"},
+  {name:"orange", hex:"#FF7A00", text:"#1F1F1F"},
+  {name:"yellow", hex:"#FFD400", text:"#1F1F1F"},
+  {name:"green", hex:"#00B050", text:"#1F1F1F"},
+  {name:"blue", hex:"#0066FF", text:"#fff"},
+  {name:"purple", hex:"#8A2BE2", text:"#fff"},
+  {name:"pink", hex:"#FF4FA3", text:"#1F1F1F"},
+  {name:"cyan", hex:"#00B8D9", text:"#1F1F1F"},
+  {name:"lime", hex:"#7AC70C", text:"#1F1F1F"},
+  {name:"brown", hex:"#A0522D", text:"#fff"},
+  {name:"teal", hex:"#008080", text:"#fff"},
+  {name:"magenta", hex:"#C2189B", text:"#fff"},
+  {name:"navy", hex:"#1A3A8F", text:"#fff"},
+  {name:"olive", hex:"#6B8E00", text:"#1F1F1F"},
+  {name:"maroon", hex:"#8B1E3F", text:"#fff"},
+  {name:"sky", hex:"#4FC3F7", text:"#1F1F1F"}
+];
+
+var LG_META = [
+  {id:"color", title:"Color the Picture", instruction:"Tap a color, then paint each square by its number."},
+  {id:"dots", title:"Connect the Dots", instruction:"Tap the dots in the color order to draw the picture."},
+  {id:"sums", title:"Picture Sums", instruction:"Add the pictures in each basket and type the total."},
+  {id:"code", title:"Shape Code", instruction:"Use the key to turn each shape into an arrow."},
+  {id:"complete", title:"Complete the Picture", instruction:"Tap the dashed lines to make your picture match the model."},
+  {id:"treasure", title:"Treasure Map", instruction:"Find each picture on the map. Type its square, like B2."},
+  {id:"build", title:"Build the Picture", instruction:"Tap a piece, then tap the dashed place with the same color."},
+  {id:"path", title:"Number Path", instruction:"Follow the path and type the number in each box."}
+];
+
+function lgExampleHTML(id){
+  if(id === "color"){
+    var pal = lgData().color.palette;
+    var cells = [1,2,1, 2,1,2, 1,2,1];
+    var g = cells.map(function(n){
+      var p = pal[n-1];
+      return '<span class="mini-cell" style="background:'+p.hex+';color:'+p.text+'">'+n+'</span>';
+    }).join("");
+    return '<div class="mini-grid" style="grid-template-columns:repeat(3,1fr)" aria-hidden="true">'+g+'</div>'
+      + '<span style="flex:1;min-width:150px">1 is '+pal[0].name.toLowerCase()+'.<br>2 is '+pal[1].name.toLowerCase()
+      + '.<br>Paint every square with its color.</span>';
+  }
+  if(id === "dots"){
+    return '<span aria-hidden="true" style="display:flex;gap:6px;align-items:center">'
+      + '<span class="chip" style="background:#FF2B2B;color:#1F1F1F;width:38px;height:38px">1</span>'
+      + '<span class="chip" style="background:#0066FF;color:#fff;width:38px;height:38px">2</span>'
+      + '<span class="chip" style="background:#00B050;color:#1F1F1F;width:38px;height:38px">3</span></span>'
+      + '<svg width="110" height="76" viewBox="0 0 110 76" aria-hidden="true">'
+      + '<polyline points="18,58 55,18 92,58" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<circle cx="18" cy="58" r="13" fill="#FF2B2B" stroke="#333" stroke-width="3"/>'
+      + '<circle cx="55" cy="18" r="13" fill="#0066FF" stroke="#333" stroke-width="3"/>'
+      + '<circle cx="92" cy="58" r="13" fill="#00B050" stroke="#333" stroke-width="3"/></svg>'
+      + '<span>Tap red, then blue, then green.</span>';
+  }
+  if(id === "sums"){
+    return '<span style="display:flex;align-items:center;gap:6px">'+lgIcon("star",40)+' = 2</span>'
+      + '<span style="display:flex;align-items:center;gap:6px">'+lgIcon("apple",40)+' = 3</span>'
+      + '<span style="display:flex;align-items:center;gap:4px">'+lgIcon("star",40)+lgIcon("apple",40)+lgIcon("star",40)
+      + '<span style="font-size:22px">&nbsp;= 7</span></span>';
+  }
+  if(id === "code"){
+    return '<span style="display:flex;align-items:center;gap:6px">'+lgShapeSVG("circle","#FF2B2B",42)
+      + '<span style="font-size:28px">'+LG_ARROWS.right+'</span></span>'
+      + '<span style="display:flex;align-items:center;gap:6px">'+lgShapeSVG("square","#0066FF",42)
+      + '<span style="font-size:28px">'+LG_ARROWS.up+'</span></span>'
+      + '<span>Red circle, blue square<br>becomes '+LG_ARROWS.right+' '+LG_ARROWS.up+'</span>';
+  }
+  if(id === "complete"){
+    function mini(dashed){
+      var diag = dashed
+        ? '<line x1="12" y1="62" x2="62" y2="12" stroke="#2E9E00" stroke-width="5" stroke-linecap="round"/>'
+        : '<line x1="12" y1="62" x2="62" y2="12" stroke="#1A4D8F" stroke-width="5" stroke-linecap="round"/>';
+      return '<svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true">'
+        + '<rect x="12" y="12" width="50" height="50" fill="none" stroke="#1A4D8F" stroke-width="5"/>'+diag+'</svg>';
+    }
+    return '<span style="text-align:center">'+mini(false)+'<br>Model</span>'
+      + '<span style="font-size:26px" aria-hidden="true">'+LG_ARROWS.right+'</span>'
+      + '<span style="text-align:center">'+mini(true)+'<br>Yours</span>'
+      + '<span>Tap a dashed line to make it solid.</span>';
+  }
+  if(id === "treasure"){
+    var cells = "";
+    var letters = ["A","B","C"];
+    cells += '<span></span>' + letters.map(function(l){ return '<span style="text-align:center;font-weight:900;color:var(--muted)">'+l+'</span>'; }).join("");
+    for(var r=0;r<3;r++){
+      cells += '<span style="display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--muted)">'+(r+1)+'</span>';
+      for(var c=0;c<3;c++){
+        var isStar = (c===1 && r===1);
+        cells += '<span class="mini-cell" style="background:'+(isStar?"#E4F7D4":"#EFF8FE")
+          + (isStar?';box-shadow:inset 0 0 0 3px #2E9E00':'')+'">'
+          + (isStar?lgIcon("star",26):"") + '</span>';
+      }
+    }
+    return '<div style="display:grid;grid-template-columns:20px repeat(3,36px);gap:2px" aria-hidden="true">'+cells+'</div>'
+      + '<span>Where is the star?<br>Type its square: <span class="coord-example">B2</span></span>';
+  }
+  if(id === "build"){
+    return '<svg width="66" height="66" viewBox="0 0 80 80" aria-hidden="true">'
+      + '<polygon points="14,40 66,12 66,68" fill="#FF7A00" stroke="#333" stroke-width="3.5" stroke-linejoin="round"/></svg>'
+      + '<span style="font-size:26px" aria-hidden="true">'+LG_ARROWS.right+'</span>'
+      + '<svg width="110" height="76" viewBox="0 0 110 76" aria-hidden="true">'
+      + '<polygon points="30,38 82,12 82,64" fill="#FF7A00" fill-opacity="0.32" stroke="#E06B00" stroke-width="4" stroke-dasharray="7 6" stroke-linejoin="round"/></svg>'
+      + '<span>The orange piece goes in the dashed orange place.</span>';
+  }
+  if(id === "path"){
+    function box(v, given){
+      return '<span style="display:inline-flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:13px;'
+        + (given ? 'background:var(--blue);border:3px solid var(--blue-dark);color:#fff'
+                 : 'background:#fff;border:3px solid var(--blue-dark)')
+        + ';font-family:\'Baloo 2\',sans-serif;font-weight:800;font-size:22px">'+v+'</span>';
+    }
+    return '<span style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">'
+      + box(3,true) + '<span>+4 '+LG_ARROWS.right+'</span>' + box(7,false)
+      + '<span>-2 '+LG_ARROWS.right+'</span>' + box(5,false) + '</span>'
+      + '<span>Start at 3. Add 4 to get 7.</span>';
+  }
+  return "";
+}
+
+function lgData(){ return logicAktif.activities; }
+function lgFreshAnswer(id){
+  var d = lgData()[id];
+  if(id === "color") return {selected:1, fills:new Array(d.rows.length*d.rows[0].length).fill(0)};
+  if(id === "dots") return {path:[]};
+  if(id === "sums") return {values:d.baskets.map(function(){return ""})};
+  if(id === "code") return {values:d.seq.map(function(){return null;}), selected:0};
+  if(id === "complete") return {on:d.segments.filter(function(s){return s.kind!=="present";}).map(function(){return false;})};
+  if(id === "treasure") return {answers:d.questions.map(function(q){return q.type==="find" ? "" : null;})};
+  if(id === "build") return {placed:{}, selectedPiece:null};
+  if(id === "path") return {values:d.ops.map(function(){return ""})};
+  return {};
+}
+function lgFreshState(){
+  return {
+    screen:0,
+    acts:LG_META.map(function(m){
+      return {ans:lgFreshAnswer(m.id), firstScore:null, lastScore:null, showMarks:false};
+    })
+  };
+}
+var lgState = null;
+var lgSavedThisRun = false;
+function L(){ return lgState; }
+function lgActState(i){ return lgState.acts[i]; }
+/* Sequential play: an activity unlocks only after every activity before
+   it has been checked. Pressing Check opens Next; fixing answers after
+   Check never re-locks it. */
+function lgUnlocked(idx){
+  for(var j=0;j<idx;j++) if(lgActState(j).firstScore === null) return false;
+  return true;
+}
+function lgAllChecked(){
+  return L().acts.every(function(a){ return a.firstScore !== null; });
+}
+
+/* ---------- Scoring (answers computed from DATA) ---------- */
+
+function lgBasketExpected(d, i){
+  if(d.reverse && d.reverse.basket === i){
+    var known = 0;
+    d.baskets[i].forEach(function(name){
+      if(name !== d.reverse.unknown) known += d.key[name];
+    });
+    /* count:true asks how many of the unknown picture (value known),
+       otherwise it asks the unknown picture's value. */
+    if(d.reverse.count) return (d.reverse.total - known) / d.key[d.reverse.unknown];
+    return d.reverse.total - known;
+  }
+  var sum = 0;
+  d.baskets[i].forEach(function(name){ sum += d.key[name]; });
+  return sum;
+}
+function lgPathValues(d){
+  var vals = [], cur = d.start;
+  d.ops.forEach(function(op){
+    if(op[0] === "+") cur += op[1];
+    else if(op[0] === "-") cur -= op[1];
+    else if(op[0] === "/") cur /= op[1];
+    else cur *= op[1];
+    vals.push(cur);
   });
-  checker=()=>Math.round(slots.filter(s=>placed[s[0]]===s[0]).length/slots.length*100);
+  return vals;
+}
+function lgCoordName(col, row){ return "ABCDEFGHI"[col] + (row+1); }
+
+function lgScoreActivity(i){
+  var id = LG_META[i].id, d = lgData()[id], ans = lgActState(i).ans;
+  var marks, correct = 0, total = 0;
+  if(id === "color"){
+    marks = [];
+    d.rows.forEach(function(row, r){
+      row.split("").forEach(function(ch, c){
+        var ok = ans.fills[r*row.length+c] === Number(ch);
+        marks.push(ok); total++; if(ok) correct++;
+      });
+    });
+  } else if(id === "dots"){
+    var n = d.points.length;
+    var conn = [], dotPos = [];
+    for(var k=0;k<n-1;k++){
+      var okc = ans.path[k] === k && ans.path[k+1] === k+1;
+      conn.push(okc); total++; if(okc) correct++;
+    }
+    ans.path.forEach(function(dotId, pos){ dotPos.push(dotId === pos); });
+    marks = {conn:conn, dotPos:dotPos};
+  } else if(id === "sums"){
+    marks = d.baskets.map(function(_, bi){
+      var ok = ans.values[bi] !== "" && Number(ans.values[bi]) === lgBasketExpected(d, bi);
+      total++; if(ok) correct++;
+      return ok;
+    });
+  } else if(id === "code"){
+    marks = d.seq.map(function(keyIdx, pos){
+      var ok = ans.values[pos] === d.key[keyIdx].arrow;
+      total++; if(ok) correct++;
+      return ok;
+    });
+  } else if(id === "complete"){
+    var cand = d.segments.filter(function(s){ return s.kind !== "present"; });
+    marks = cand.map(function(seg, ci){
+      if(seg.kind === "missing"){
+        total++;
+        if(ans.on[ci] === true) correct++;
+        return ans.on[ci] === true;
+      }
+      /* Decoy lines earn no credit for staying off; turning one on costs a point. */
+      if(ans.on[ci] === true) correct--;
+      return ans.on[ci] === false;
+    });
+    if(correct < 0) correct = 0;
+  } else if(id === "treasure"){
+    marks = d.questions.map(function(q, qi){
+      var ok;
+      if(q.type === "find"){
+        var item = d.items[q.item];
+        ok = (ans.answers[qi] || "") === lgCoordName(item.col, item.row);
+      } else {
+        var target = d.items.filter(function(it){ return it.col===q.col && it.row===q.row; })[0];
+        ok = target && ans.answers[qi] === d.items.indexOf(target);
+      }
+      total++; if(ok) correct++;
+      return ok;
+    });
+  } else if(id === "build"){
+    marks = d.slots.map(function(slot){
+      var ok = ans.placed[slot.id] === slot.id;
+      total++; if(ok) correct++;
+      return ok;
+    });
+  } else if(id === "path"){
+    var vals = lgPathValues(d);
+    marks = vals.map(function(v, vi){
+      var ok = ans.values[vi] !== "" && Number(ans.values[vi]) === v;
+      total++; if(ok) correct++;
+      return ok;
+    });
+  }
+  return {correct:correct, total:total, percent: total ? Math.round(correct/total*100) : 0, marks:marks};
 }
 
-/* 8 Number Path */
-function act8(){
-  const steps=["+6","x2","-10","+17","-15","x2","+12","-20","+9","x2","-25","+18","-13","x2","-30","+21"];
-  const ans=[14,28,18,35,20,40,52,32,41,82,57,75,62,124,94,115];
-  shell(`<div class="path"><span class="chip" style="font-size:20px">Start 8</span>${steps.map((s,i)=>`<span class="step">${s}</span><input type="number" inputmode="numeric" data-ans="${ans[i]}">`).join("")}</div>`);
-  checker=()=>{const ins2=[...document.querySelectorAll("[data-ans]")];return Math.round(ins2.filter(i=>+i.value===+i.dataset.ans).length/ins2.length*100);};
+function lgBadge(ok){
+  return '<span class="badge '+(ok?"ok":"bad")+'" aria-hidden="true">'+(ok?"\u2713":"\u2715")+'</span>';
+}
+/* One tap on a number box opens the phone keyboard (numeric). */
+function lgNumInputHTML(cls, actIdx, idx, val, isLast, label){
+  return '<input type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3"'
+    + ' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"'
+    + ' enterkeyhint="'+(isLast ? "done" : "next")+'" class="'+cls+'"'
+    + ' data-num-act="'+actIdx+'" data-idx="'+idx+'" data-fid="num-'+actIdx+'-'+idx+'"'
+    + ' value="'+val+'" placeholder="?" aria-label="'+label+'">';
 }
 
-const acts=[act1,act2,act3,act4,act5,act6,act7,act8];
-function show(){acts[cur]();}
-$("#checkBtn").onclick=()=>{
-  if(!checked){scores[cur]=checker();checked=true;}
-  $("#scoreBox").textContent=scores[cur]+"%";
-  $("#nextBtn").disabled=false;
-  $("#nextBtn").textContent=cur===7?"Finish ★":"Next ➜";
-  dots();
+function lgRenderColor(i, st, marks){
+  var d = lgData().color, ans = st.ans;
+  var cols = d.rows[0].length;
+  var palette = d.palette.map(function(p, pi){
+    var num = pi+1;
+    return '<span class="swatch-wrap"><button type="button" class="swatch'+(ans.selected===num?" selected":"")
+      + '" style="background:'+p.hex+';color:'+p.text+'" data-action="palette" data-color="'+num
+      + '" data-fid="palette-'+num+'" aria-pressed="'+(ans.selected===num)+'" aria-label="Color '+num+', '+p.name+'">'+num+'</button>'
+      + '<span class="swatch-name">'+p.name+'</span></span>';
+  }).join("");
+  palette += '<span class="swatch-wrap"><button type="button" class="swatch'+(ans.selected===0?" selected":"")
+    + '" style="background:#fff;color:#C62828" data-action="palette" data-color="0" data-fid="palette-0" aria-pressed="'
+    + (ans.selected===0)+'" aria-label="Eraser">\u2715</button><span class="swatch-name">Erase</span></span>';
+
+  var cells = "";
+  d.rows.forEach(function(row, r){
+    row.split("").forEach(function(ch, c){
+      var idx = r*cols+c, fill = ans.fills[idx];
+      var bg = fill ? d.palette[fill-1].hex : "#FFFFFF";
+      var fg = fill ? d.palette[fill-1].text : "#4A3F28";
+      var markCls = st.showMarks ? (marks[idx] ? " mark-ok" : " mark-bad") : "";
+      cells += '<button type="button" class="color-cell'+markCls+'" style="background:'+bg+';color:'+fg
+        + '" data-action="cell" data-idx="'+idx+'" data-fid="cell-'+idx
+        + '" aria-label="Row '+(r+1)+' column '+(c+1)+', number '+ch
+        + (fill ? ", painted "+d.palette[fill-1].name : ", not painted")+'">'
+        + ch + (st.showMarks ? lgBadge(marks[idx]) : "") + '</button>';
+    });
+  });
+  var selName = ans.selected === 0 ? "the eraser" : d.palette[ans.selected-1].name.toLowerCase()+" (number "+ans.selected+")";
+  return '<div class="palette" role="group" aria-label="Colors">'+palette+'</div>'
+    + '<div class="color-grid" style="grid-template-columns:repeat('+cols+',1fr)">'+cells+'</div>'
+    + '<p class="hint" aria-live="polite">You picked '+selName+'. Tap the squares with that number.</p>';
+}
+
+function lgRenderDots(i, st, marks){
+  var d = lgData().dots, ans = st.ans;
+  var allDots = d.points.map(function(p, idx){
+    return {point:p, name:LG_DOT_COLORS[idx].name, hex:LG_DOT_COLORS[idx].hex, text:LG_DOT_COLORS[idx].text, decoy:false};
+  }).concat(d.decoys.map(function(dc){
+    return {point:dc.point, name:dc.name, hex:dc.hex, text:dc.text, decoy:true};
+  }));
+
+  var chips = d.points.map(function(_, idx){
+    var c = LG_DOT_COLORS[idx];
+    var cls = idx < ans.path.length ? " done" : (idx === ans.path.length ? " next" : "");
+    return '<span class="chip'+cls+'" style="background:'+c.hex+';color:'+c.text+'" aria-hidden="true">'+(idx+1)+'</span>';
+  }).join("");
+  var orderNames = d.points.map(function(_, idx){ return LG_DOT_COLORS[idx].name; }).join(", ");
+
+  var lines = "";
+  for(var k=0;k<ans.path.length-1;k++){
+    var a = allDots[ans.path[k]].point, b = allDots[ans.path[k+1]].point;
+    var stroke = "#333333", w = 5;
+    if(st.showMarks){ stroke = marks.conn[k] ? "#2E9E00" : "#D92D20"; w = 7; }
+    lines += '<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]
+      + '" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round"/>';
+  }
+  /* Titik bisa berimpit persis (mis. titik penutup gambar di posisi
+     titik awal). Lapisan tombol diatur supaya warna yang disebut
+     petunjuk selalu terlihat dan bisa diketuk: titik berikutnya yang
+     harus diketuk paling atas, lalu titik asli yang belum diketuk,
+     lalu yang sudah diketuk, dan titik pengecoh paling bawah.
+     Titik berimpit diberi cincin supaya kelihatan ada titik lain
+     yang bersembunyi di bawahnya. */
+  var posCounts = {};
+  allDots.forEach(function(dot){
+    var k = dot.point[0] + "," + dot.point[1];
+    posCounts[k] = (posCounts[k] || 0) + 1;
+  });
+  var buttons = allDots.map(function(dot, idx){
+    var pos = ans.path.indexOf(idx);
+    var tapped = pos !== -1;
+    var stacked = posCounts[dot.point[0] + "," + dot.point[1]] > 1;
+    var z = dot.decoy ? 1 : (idx === ans.path.length ? 4 : (tapped ? 2 : 3));
+    var markCls = "";
+    if(st.showMarks && tapped) markCls = marks.dotPos[pos] ? " mark-ok" : " mark-bad";
+    return '<button type="button" class="dot-hit'+(tapped?" tapped":"")+markCls
+      + '" style="left:'+(dot.point[0]/320*100)+'%;top:'+(dot.point[1]/320*100)+'%;background:'+dot.hex
+      + ';z-index:'+z
+      + (stacked && !dot.decoy && !st.showMarks
+          ? ';box-shadow:0 3px 0 rgba(51,51,51,.55),0 0 0 5px #FDFBF4,0 0 0 8px #333333' : '')
+      + '" data-action="dot" data-idx="'+idx+'" data-fid="dot-'+idx
+      + '" aria-label="'+dot.name+' dot'+(tapped ? ", tapped step "+(pos+1) : "")+'">'
+      + (tapped ? '<span class="step-badge">'+(pos+1)+'</span>' : "") + '</button>';
+  }).join("");
+
+  var hint;
+  if(ans.path.length >= d.points.length) hint = "All dots tapped. Press Check to see your picture.";
+  else {
+    hint = "Next, tap the " + LG_DOT_COLORS[ans.path.length].name + " dot. (" + ans.path.length + " of " + d.points.length + " tapped)";
+    var nextPoint = d.points[ans.path.length];
+    var sharesSpot = d.points.some(function(p, pi){
+      return pi !== ans.path.length && p[0] === nextPoint[0] && p[1] === nextPoint[1];
+    });
+    if(sharesSpot){
+      hint += ans.path.length === d.points.length - 1
+        ? " It was hiding under the first dot."
+        : " The ring means the last dot is hiding under it.";
+    }
+  }
+
+  return '<div class="chips"><span class="sr-only">Tap in this order: '+orderNames+'.</span>'+chips+'</div>'
+    + '<div class="dots-stage"><svg viewBox="0 0 320 320" aria-hidden="true">'+lines+'</svg>'+buttons+'</div>'
+    + '<p class="hint" aria-live="polite">'+hint+'</p>'
+    + '<div class="tool-row">'
+    + '<button type="button" class="tool-btn" data-action="undo" data-fid="undo" '+(ans.path.length?"":"disabled")+'>Undo</button>'
+    + '<button type="button" class="tool-btn" data-action="clear-path" data-fid="clear-path" '+(ans.path.length?"":"disabled")+'>Start Over</button>'
+    + '</div>';
+}
+
+function lgRenderSums(i, st, marks){
+  var d = lgData().sums, ans = st.ans;
+  var keyChips = Object.keys(d.key).map(function(name){
+    var v = d.key[name];
+    return '<span class="key-chip">'+lgIcon(name,40)+'<span>= '+(v===null?"?":v)+'</span></span>';
+  }).join("");
+
+  var baskets = d.baskets.map(function(pics, bi){
+    var isReverse = d.reverse && d.reverse.basket === bi;
+    var markCls = st.showMarks ? (marks[bi] ? " mark-ok" : " mark-bad") : "";
+    var label = isReverse
+      ? (d.reverse.label || ("Basket "+(bi+1)+": the total is "+d.reverse.total+". Find the "+d.reverse.unknown+"."))
+      : "Basket "+(bi+1);
+    var picsHTML = pics.map(function(name){ return lgIcon(name,50); }).join("");
+    var val = ans.values[bi];
+    return '<div class="basket'+markCls+'">'
+      + (st.showMarks ? lgBadge(marks[bi]) : "")
+      + '<span class="basket-label">'+label+'</span>'
+      + '<span class="basket-pics" aria-label="Pictures: '+pics.join(", ")+'">'+picsHTML+'</span>'
+      + (isReverse
+          ? '<span class="basket-total" style="display:flex;align-items:center;gap:6px">'+lgIcon(d.reverse.unknown,34)+(d.reverse.count ? ' x ?' : ' = ?')+'</span>'
+          : '<span class="basket-total">Total = ?</span>')
+      + lgNumInputHTML("answer-box"+(val!==""?" filled":""), i, bi, val, bi===d.baskets.length-1,
+          "Answer for basket "+(bi+1))
+      + '</div>';
+  }).join("");
+
+  return '<div class="key-row" aria-label="Picture values">'+keyChips+'</div>'
+    + '<div class="baskets">'+baskets+'</div>'
+    + '<p class="hint">Tap an answer box and type the number.</p>';
+}
+
+function lgRenderCode(i, st, marks){
+  var d = lgData().code, ans = st.ans;
+  var keyChips = d.key.map(function(k){
+    return '<span class="key-chip">'+lgShapeSVG(k.shape, k.color, 40)
+      + '<span aria-label="means '+LG_ARROW_NAMES[k.arrow]+'">= '+LG_ARROWS[k.arrow]+'</span></span>';
+  }).join("");
+  var seq = d.seq.map(function(keyIdx, pos){
+    var k = d.key[keyIdx];
+    var val = ans.values[pos];
+    var markCls = st.showMarks ? (marks[pos] ? " mark-ok" : " mark-bad") : "";
+    return '<span class="code-item">'+lgShapeSVG(k.shape, k.color, 52)
+      + '<button type="button" class="code-answer'+(ans.selected===pos?" selected":"")+(val?" filled":"")+markCls
+      + '" data-action="shape-pos" data-idx="'+pos+'" data-fid="code-pos-'+pos
+      + '" aria-label="Box '+(pos+1)+' for the '+k.colorName+' '+k.shape+(val?", "+LG_ARROW_NAMES[val]:", empty")+'">'
+      + (val ? LG_ARROWS[val] : "?") + (st.showMarks ? lgBadge(marks[pos]) : "") + '</button></span>';
+  }).join("");
+  var pickerDirs = ["left","up","down","right"];
+  if(d.key.some(function(k){ return k.arrow === "up-right"; })) pickerDirs.push("up-right");
+  if(d.key.some(function(k){ return k.arrow === "down-left"; })) pickerDirs.push("down-left");
+  var picker = pickerDirs.map(function(dir){
+    return '<button type="button" class="arrow-btn" data-action="arrow" data-dir="'+dir
+      + '" data-fid="arrow-'+dir+'" aria-label="'+LG_ARROW_NAMES[dir]+'">'+LG_ARROWS[dir]+'</button>';
+  }).join("");
+  return '<div class="key-row" aria-label="Shape key">'+keyChips+'</div>'
+    + '<div class="code-seq">'+seq+'</div>'
+    + '<p class="hint" aria-live="polite">Box '+(ans.selected+1)+' is picked. Tap an arrow for it.</p>'
+    + '<div class="arrow-picker" role="group" aria-label="Arrows" style="grid-template-columns:repeat('+pickerDirs.length+',1fr)">'+picker+'</div>';
+}
+
+function lgSegLine(seg, stroke, width, dash){
+  if(seg.circle){
+    return '<circle cx="'+seg.a[0]+'" cy="'+seg.a[1]+'" r="'+seg.circle
+      + '" fill="none" stroke="'+stroke+'" stroke-width="'+width+'"'
+      + (dash ? ' stroke-dasharray="7 6"' : '') + '/>';
+  }
+  return '<line x1="'+seg.a[0]+'" y1="'+seg.a[1]+'" x2="'+seg.b[0]+'" y2="'+seg.b[1]
+    + '" stroke="'+stroke+'" stroke-width="'+width+'" stroke-linecap="round"'
+    + (dash ? ' stroke-dasharray="7 6"' : '') + '/>';
+}
+function lgRenderComplete(i, st, marks){
+  var d = lgData().complete, ans = st.ans;
+  var modelSegs = d.segments.filter(function(s){ return s.kind !== "decoy"; });
+  var candSegs = d.segments.filter(function(s){ return s.kind !== "present"; });
+  var modelSVG = modelSegs.map(function(s){ return lgSegLine(s, "#1A4D8F", 5, false); }).join("");
+
+  var workLines = d.segments.filter(function(s){ return s.kind === "present"; })
+    .map(function(s){ return lgSegLine(s, "#1A4D8F", 5, false); }).join("");
+  candSegs.forEach(function(seg, ci){
+    var on = ans.on[ci];
+    if(st.showMarks){
+      if(seg.kind === "missing" && on) workLines += lgSegLine(seg, "#2E9E00", 6, false);
+      else if(seg.kind === "missing" && !on) workLines += lgSegLine(seg, "#D92D20", 5, true);
+      else if(seg.kind === "decoy" && on) workLines += lgSegLine(seg, "#D92D20", 6, false);
+      else workLines += lgSegLine(seg, "#9AA0A6", 4, true);
+    } else {
+      workLines += on ? lgSegLine(seg, "#074E73", 6, false) : lgSegLine(seg, "#5F6B73", 4, true);
+    }
+  });
+
+  var hits = candSegs.map(function(seg, ci){ return {seg:seg, ci:ci}; })
+    .sort(function(p, q){
+      var lp = Math.hypot(p.seg.b[0]-p.seg.a[0], p.seg.b[1]-p.seg.a[1]);
+      var lq = Math.hypot(q.seg.b[0]-q.seg.a[0], q.seg.b[1]-q.seg.a[1]);
+      return lq - lp;
+    })
+    .map(function(entry){
+    var seg = entry.seg, ci = entry.ci;
+    var mx = (seg.a[0]+seg.b[0])/2, my = (seg.a[1]+seg.b[1])/2;
+    var dx = seg.b[0]-seg.a[0], dy = seg.b[1]-seg.a[1];
+    var len = Math.sqrt(dx*dx+dy*dy);
+    var angle = Math.atan2(dy, dx)*180/Math.PI;
+    return '<button type="button" class="line-hit" style="left:'+(mx/2)+'%;top:'+(my/2)
+      + '%;width:'+(len/2)+'%;transform:translate(-50%,-50%) rotate('+angle+'deg)"'
+      + ' data-action="line" data-idx="'+ci+'" data-fid="line-'+ci
+      + '" aria-pressed="'+ans.on[ci]+'" aria-label="Dashed line '+(ci+1)+', '+(ans.on[ci]?"solid":"not solid")+'"></button>';
+  }).join("");
+
+  var onCount = ans.on.filter(Boolean).length;
+  return '<div class="complete-flex">'
+    + '<div class="complete-col"><div class="complete-label">Model</div>'
+    + '<div class="line-stage"><svg viewBox="0 0 200 200" aria-label="Model picture">'+modelSVG+'</svg></div></div>'
+    + '<div class="complete-col"><div class="complete-label">Your Picture</div>'
+    + '<div class="line-stage"><svg viewBox="0 0 200 200" aria-hidden="true">'+workLines+'</svg>'+hits+'</div></div>'
+    + '</div>'
+    + '<p class="hint" aria-live="polite">'+onCount+' line'+(onCount===1?"":"s")+' turned solid. Tap a line again to undo it.</p>';
+}
+
+function lgRenderTreasure(i, st, marks){
+  var d = lgData().treasure, ans = st.ans;
+  var size = d.size;
+  var iconSize = size >= 9 ? 26 : (size === 7 ? 32 : 40);
+  var itemAt = {};
+  d.items.forEach(function(it, idx){ itemAt[it.row*size+it.col] = idx; });
+
+  /* The map is for looking only: answers are typed, never tapped. */
+  var grid = '<span class="map-head"></span>';
+  for(var c=0;c<size;c++) grid += '<span class="map-head">'+"ABCDEFGHI"[c]+'</span>';
+  for(var r=0;r<size;r++){
+    grid += '<span class="map-head">'+(r+1)+'</span>';
+    for(var cc=0;cc<size;cc++){
+      var idx = r*size+cc;
+      var itemIdx = itemAt[idx];
+      grid += '<span class="map-cell'+((r+cc)%2?" alt":"")+'">'
+        + (itemIdx!==undefined ? lgIcon(d.items[itemIdx].name, iconSize) : "")
+        + '</span>';
+    }
+  }
+  var mapDesc = d.items.map(function(it){
+    return it.name + " at " + lgCoordName(it.col, it.row);
+  }).join(", ");
+
+  var lastFind = -1;
+  d.questions.forEach(function(q, qi){ if(q.type === "find") lastFind = qi; });
+
+  var qList = d.questions.map(function(q, qi){
+    var markCls = st.showMarks ? (marks[qi] ? " mark-ok" : " mark-bad") : "";
+    var mark = st.showMarks
+      ? '<span class="q-mark '+(marks[qi]?"ok":"bad")+'" aria-hidden="true">'+(marks[qi]?"\u2713":"\u2715")+'</span>'
+      : "";
+    if(q.type === "find"){
+      var item = d.items[q.item];
+      var val = ans.answers[qi] || "";
+      return '<div class="q-row'+markCls+'">'
+        + '<span class="q-num">'+(qi+1)+'</span>'
+        + lgIcon(item.name, 36)
+        + '<span class="q-text">Where is the '+item.name+'?</span>'
+        + mark
+        + '<input type="text" maxlength="3" autocomplete="off" autocorrect="off"'
+        + ' autocapitalize="characters" spellcheck="false"'
+        + ' enterkeyhint="'+(qi===lastFind ? "done" : "next")+'"'
+        + ' class="coord-input'+(val!==""?" filled":"")+'"'
+        + ' data-coord-act="'+i+'" data-idx="'+qi+'" data-fid="coord-'+qi+'"'
+        + ' value="'+val+'" placeholder="?"'
+        + ' aria-label="Answer for question '+(qi+1)+', where is the '+item.name
+        + '. Type the letter first, then the number, like B2">'
+        + '</div>';
+    }
+    return '<div class="q-row'+markCls+'">'
+      + '<span class="q-num">'+(qi+1)+'</span>'
+      + '<span class="q-text">What is at '+lgCoordName(q.col, q.row)+'?</span>'
+      + mark
+      + '<span class="q-ans">'+(ans.answers[qi] === null ? "Pick below" : d.items[ans.answers[qi]].name)+'</span>'
+      + '</div>'
+      + '<div class="choice-row" role="group" aria-label="Choices for question '+(qi+1)+'">'
+      + q.choices.map(function(itemIdx){
+          var sel = ans.answers[qi] === itemIdx;
+          var cMarkCls = "";
+          if(st.showMarks && sel) cMarkCls = marks[qi] ? " mark-ok" : " mark-bad";
+          return '<button type="button" class="choice-btn'+(sel?" selected":"")+cMarkCls
+            + '" data-action="treasure-choice" data-qidx="'+qi+'" data-idx="'+itemIdx
+            + '" data-fid="tchoice-'+qi+'-'+itemIdx
+            + '" aria-pressed="'+sel+'">'+lgIcon(d.items[itemIdx].name,44)
+            + '<span>'+d.items[itemIdx].name+'</span></button>';
+        }).join("") + '</div>';
+  }).join("");
+
+  return '<p class="sr-only">Map squares: '+mapDesc+'.</p>'
+    + '<div class="map-grid" style="grid-template-columns:28px repeat('+size+',1fr)" aria-hidden="true">'+grid+'</div>'
+    + '<div class="q-list">'+qList+'</div>'
+    + '<p class="hint">Tap an answer box and type the square: letter first, then number, like B2.</p>';
+}
+
+function lgShapeBBox(shape){
+  if(shape.kind === "poly"){
+    var pts = shape.points.split(" ").map(function(p){ return p.split(",").map(Number); });
+    var xs = pts.map(function(p){return p[0];}), ys = pts.map(function(p){return p[1];});
+    return {x:Math.min.apply(null,xs), y:Math.min.apply(null,ys),
+            w:Math.max.apply(null,xs)-Math.min.apply(null,xs),
+            h:Math.max.apply(null,ys)-Math.min.apply(null,ys)};
+  }
+  if(shape.kind === "circle") return {x:shape.cx-shape.r, y:shape.cy-shape.r, w:shape.r*2, h:shape.r*2};
+  return {x:shape.cx-shape.rx, y:shape.cy-shape.ry, w:shape.rx*2, h:shape.ry*2};
+}
+function lgShapeElement(shape, fill, stroke, width, dash, fillOpacity){
+  var common = ' fill="'+fill+'"'
+    + (fillOpacity !== undefined ? ' fill-opacity="'+fillOpacity+'"' : '')
+    + ' stroke="'+stroke+'" stroke-width="'+width+'" stroke-linejoin="round"'
+    + (dash ? ' stroke-dasharray="7 6"' : '');
+  if(shape.kind === "poly") return '<polygon points="'+shape.points+'"'+common+'/>';
+  if(shape.kind === "circle") return '<circle cx="'+shape.cx+'" cy="'+shape.cy+'" r="'+shape.r+'"'+common+'/>';
+  return '<ellipse cx="'+shape.cx+'" cy="'+shape.cy+'" rx="'+shape.rx+'" ry="'+shape.ry+'"'+common+'/>';
+}
+function lgPieceSVG(piece){
+  var bb = lgShapeBBox(piece.shape), pad = 7;
+  var vb = (bb.x-pad)+" "+(bb.y-pad)+" "+(bb.w+pad*2)+" "+(bb.h+pad*2);
+  return '<svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+    + lgShapeElement(piece.shape, piece.color, "#333", 4, false) + '</svg>';
+}
+
+/* Dashed outline for an empty place, in the colour of the piece that
+   belongs there. Light colours (white, yellow, pale pink) are darkened
+   so the outline stays visible while keeping its hue. */
+function lgCueStroke(hex){
+  var r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  var lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+  var f = lum > 0.85 ? 0.60 : (lum > 0.65 ? 0.72 : 0.88);
+  function ch(v){ var s = Math.round(v*f).toString(16); return s.length < 2 ? "0"+s : s; }
+  return "#"+ch(r)+ch(g)+ch(b);
+}
+
+function lgRenderBuild(i, st, marks){
+  var d = lgData().build, ans = st.ans;
+  var allPieces = {};
+  d.slots.forEach(function(s){ allPieces[s.id] = s; });
+  d.decoys.forEach(function(s){ allPieces[s.id] = s; });
+
+  var scene = "";
+  d.slots.forEach(function(slot, si){
+    var placedId = ans.placed[slot.id];
+    if(placedId){
+      var piece = allPieces[placedId];
+      var stroke = "#333", width = 3.5;
+      if(st.showMarks){ stroke = marks[si] ? "#2E9E00" : "#D92D20"; width = 6; }
+      /* Draw the placed piece in the slot shape so it fits the picture. */
+      scene += lgShapeElement(slot.shape, piece.color, stroke, width, false);
+      if(piece.id !== slot.id){
+        var bb = lgShapeBBox(slot.shape);
+        scene += '<text x="'+(bb.x+bb.w/2)+'" y="'+(bb.y+bb.h/2+6)
+          + '" text-anchor="middle" font-size="17" font-weight="900" fill="#333" aria-hidden="true">?</text>';
+      }
+    } else {
+      /* Empty place: pale tint of the target colour with a dashed outline
+         in that colour, so it is clear which piece belongs here
+         (e.g. red spot on the left wing, cyan spot on the right). */
+      var emptyStroke = st.showMarks ? "#D92D20" : lgCueStroke(slot.color);
+      scene += lgShapeElement(slot.shape, slot.color, emptyStroke, st.showMarks?5:4, true, 0.32);
+    }
+  });
+  scene += d.decor || "";
+
+  var hits = d.slots.slice().sort(function(p, q){
+      var bp = lgShapeBBox(p.shape), bq = lgShapeBBox(q.shape);
+      return (bq.w*bq.h) - (bp.w*bp.h);
+    }).map(function(slot){
+    var bb = lgShapeBBox(slot.shape);
+    var cx = (bb.x+bb.w/2)/d.viewBox[0]*100, cy = (bb.y+bb.h/2)/d.viewBox[1]*100;
+    var w = bb.w/d.viewBox[0]*100, h = bb.h/d.viewBox[1]*100;
+    var placedId = ans.placed[slot.id];
+    return '<button type="button" class="slot-hit'+(ans.selectedPiece?" ready":"")
+      + '" style="left:'+cx+'%;top:'+cy+'%;width:max('+w+'%,44px);height:max('+h+'%,44px)"'
+      + ' data-action="slot" data-id="'+slot.id+'" data-fid="slot-'+slot.id
+      + '" aria-label="'+slot.name+' place'+(placedId?", has the "+allPieces[placedId].name+" piece. Tap to take it out":" , empty")+'"></button>';
+  }).join("");
+
+  var placedIds = Object.keys(ans.placed).map(function(k){ return ans.placed[k]; });
+  var tray = d.tray.filter(function(id){ return placedIds.indexOf(id) === -1; }).map(function(id){
+    var piece = allPieces[id];
+    return '<button type="button" class="piece-btn'+(ans.selectedPiece===id?" selected":"")
+      + '" data-action="piece" data-id="'+id+'" data-fid="piece-'+id
+      + '" aria-pressed="'+(ans.selectedPiece===id)+'" aria-label="'+piece.name+' piece">'
+      + lgPieceSVG(piece) + '<span class="piece-name">'+piece.name+'</span></button>';
+  }).join("");
+
+  var placedCount = Object.keys(ans.placed).length;
+  var hint = ans.selectedPiece
+    ? "Now tap the place for the " + allPieces[ans.selectedPiece].name.toLowerCase() + "."
+    : placedCount + " of " + d.slots.length + " places filled. Tap a piece below.";
+
+  return '<div class="build-stage"><svg viewBox="0 0 '+d.viewBox[0]+' '+d.viewBox[1]+'" aria-hidden="true">'
+    + scene + '</svg>' + hits + '</div>'
+    + '<p class="tray-label">Pieces</p>'
+    + '<div class="tray">'+(tray || '<span style="font-weight:900;color:var(--muted)">All pieces placed.</span>')+'</div>'
+    + '<p class="hint" aria-live="polite">'+hint+'</p>';
+}
+
+function lgRenderPath(i, st, marks){
+  var d = lgData().path, ans = st.ans;
+  var vals = lgPathValues(d);
+  var target = vals[vals.length-1];
+  var totalBoxes = d.ops.length + 1;
+  var perRow = 4;
+  var rows = Math.ceil(totalBoxes/perRow);
+  var html = '<div class="path-meta">'
+    + '<span class="meta-chip start">Start: '+d.start+'</span>'
+    + '<span class="meta-chip target">Target: '+target+'</span></div>'
+    + '<div class="path-rows">';
+
+  function boxHTML(boxIdx){
+    if(boxIdx === 0){
+      return '<span class="path-box given" aria-label="Start number '+d.start+'">'+d.start+'</span>';
+    }
+    var vi = boxIdx-1, val = ans.values[vi];
+    var markCls = st.showMarks ? (marks[vi] ? " mark-ok" : " mark-bad") : "";
+    var isFinal = boxIdx === totalBoxes-1;
+    return lgNumInputHTML("path-box blank"+(val!==""?" filled":"")+(isFinal?" final":"")+markCls,
+      i, vi, val, isFinal,
+      "Box "+(vi+1)+" of "+d.ops.length+(isFinal?", last box":""));
+  }
+  function opLabel(op){
+    return (op[0] === "x" ? "\u00D7" : (op[0] === "/" ? "\u00F7" : op[0])) + op[1];
+  }
+
+  for(var r=0;r<rows;r++){
+    var startIdx = r*perRow;
+    var endIdx = Math.min(startIdx+perRow, totalBoxes);
+    var rtl = r%2 === 1;
+    html += '<div class="path-row'+(rtl?" rtl":"")+'">';
+    for(var b=startIdx;b<endIdx;b++){
+      if(b > startIdx){
+        var op = d.ops[b-1];
+        html += '<span class="connector"><span class="op">'+opLabel(op)+'</span>'
+          + '<span class="arr" aria-hidden="true">'+(rtl?LG_ARROWS.left:LG_ARROWS.right)+'</span></span>';
+      }
+      html += boxHTML(b);
+    }
+    html += '</div>';
+    if(r < rows-1){
+      var turnOp = d.ops[endIdx-1];
+      html += '<div class="turn '+(rtl?"left":"right")+'"><span class="op">'+opLabel(turnOp)+'</span>'
+        + '<span class="arr" aria-hidden="true">'+LG_ARROWS.down+'</span></div>';
+    }
+  }
+  html += '</div>'
+    + '<p class="hint">Tap a box and type the number after each step.</p>';
+  return html;
+}
+
+var LG_RENDERERS = {
+  color:lgRenderColor, dots:lgRenderDots, sums:lgRenderSums, code:lgRenderCode,
+  complete:lgRenderComplete, treasure:lgRenderTreasure, build:lgRenderBuild, path:lgRenderPath
 };
-$("#nextBtn").onclick=()=>{
-  if(cur<7){cur++;show();window.scrollTo(0,0);return;}
-  const avg=Math.round(scores.reduce((a,b)=>a+b,0)/8);
-  $("#stage").innerHTML=`<div class="card"><h2>Mockup finished!</h2><div class="big">${avg}%</div>
-  ${titles.map((t,i)=>`<div class="row"><b>${i+1}. ${t}</b><span>${scores[i]}%</span></div>`).join("")}
-  <div class="ex">Ini mockup untuk tes &amp; ACC Boss. Skor tidak tercatat.</div>
-  <button class="btn check" style="width:100%" onclick="location.reload()">Play again</button></div>`;
-  $("#checkBtn").disabled=true;$("#nextBtn").disabled=true;$("#scoreBox").textContent=avg+"%";dots();
-};
-show();
-</script>
-</body>
+
+function lgFeedbackHTML(st){
+  if(!st.showMarks) return "";
+  var msg;
+  if(st.lastScore === 100) msg = "Amazing! Everything is correct.";
+  else if(st.lastScore >= 70) msg = "Great job! Green is correct. Red needs fixing.";
+  else msg = "Good try! Green is correct. Red needs fixing. You can fix it and check again.";
+  var scoreLine = "This check: " + st.lastScore + "%.";
+  if(st.firstScore !== null && st.lastScore !== st.firstScore){
+    scoreLine += " Your first check score stays " + st.firstScore + "%.";
+  }
+  return '<div class="feedback '+(st.lastScore===100?"good":"try")+'" id="feedback" role="status">'
+    + msg + '<br>' + scoreLine + '</div>';
+}
+
+/* Hasil resmi sesi ini dari data tersimpan (skorPertama +
+   aktivitasPertama), sama seperti beranda dan arsip. Kalau datanya
+   dikoreksi, tampilan hasil Logic ikut koreksi itu; skor percobaan
+   ulang tidak menimpanya. */
+function lgStoredResult(){
+  var h = db.hasil[logicAktif.id];
+  if(!h || !Array.isArray(h.aktivitasPertama)) return null;
+  var persen = LG_META.map(function(m){
+    var a = h.aktivitasPertama.filter(function(x){ return x.id === m.id; })[0];
+    return a && typeof a.persen === "number" ? a.persen : null;
+  });
+  if(persen.indexOf(null) !== -1) return null;
+  return {persen:persen, total:skorResmi(h)};
+}
+
+function lgRenderActivity(i){
+  var st = lgActState(i), meta = LG_META[i];
+  var storedAct = lgStoredResult();
+  var chipScore = storedAct ? storedAct.persen[i] : st.firstScore;
+  var marks = st.showMarks ? lgScoreActivity(i).marks : null;
+  var checked = st.firstScore !== null;
+  var lockSVG = '<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    + '<rect x="5" y="11" width="14" height="9" rx="2" fill="currentColor"/>'
+    + '<path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
+  var dots = LG_META.map(function(m, di){
+    var a = lgActState(di);
+    var cls = di === i ? " current" : (a.firstScore !== null ? " done" : "");
+    var locked = !lgUnlocked(di);
+    return '<button type="button" class="dot-btn'+cls+'" data-action="goto" data-idx="'+di
+      + '" data-fid="goto-'+di+'" '+(locked?"disabled ":"")
+      + 'aria-label="Go to activity '+(di+1)+', '+m.title
+      + (a.firstScore!==null?", first check "+a.firstScore+" percent":"")
+      + (locked?", locked. Check the activity before it first":"")+'"><span class="dot"></span></button>';
+  }).join("");
+
+  return '<div class="progress-row">'
+    + '<span class="progress-text">Activity '+(i+1)+' of 8</span>'
+    + '<span class="progress-level">Level '+logicAktif.level+'</span>'
+    + '<span class="dots">'+dots+'</span>'
+    + '<button type="button" class="results-link" data-action="results" data-fid="results-link"'
+    + (lgAllChecked() ? "" : ' disabled aria-label="See results, locked until every activity is checked"')
+    + '>See results</button>'
+    + '</div>'
+    + '<section class="card" aria-label="'+meta.title+'">'
+    + '<div class="card-head"><h2>'+meta.title+'</h2>'
+    + (chipScore !== null ? '<span class="score-chip">First check: '+chipScore+'%</span>' : '')
+    + '</div>'
+    + '<p class="instruction">'+meta.instruction+'</p>'
+    + '<div class="example"><span class="example-tag">EXAMPLE</span>'
+    + '<div class="example-body">'+lgExampleHTML(meta.id)+'</div></div>'
+    + LG_RENDERERS[meta.id](i, st, marks)
+    + lgFeedbackHTML(st)
+    + '</section>'
+    + (checked ? "" : '<p class="lock-hint">Press Check to unlock '+(i===7?"Results":"Next")+'.</p>')
+    + '<nav class="bottom-nav" aria-label="Activity navigation">'
+    + '<button type="button" class="nav-btn" data-action="back" data-fid="nav-back" '+(i===0?"disabled":"")+'>Back</button>'
+    + '<button type="button" class="check-btn" data-action="check" data-fid="nav-check">Check</button>'
+    + '<button type="button" class="nav-btn" data-action="next" data-fid="nav-next"'
+    + (checked ? "" : ' disabled aria-label="'+(i===7?"Results":"Next")+', locked until you press Check"')
+    + '>'+(checked ? "" : lockSVG)+(i===7?"Results":"Next")+'</button>'
+    + '</nav>';
+}
+
+function lgRenderSummary(){
+  var scores = L().acts.map(function(a){ return a.firstScore; });
+  var checked = scores.filter(function(s){ return s !== null; }).length;
+  var stored = checked === 8 ? lgStoredResult() : null;
+  if(stored) scores = stored.persen;
+  var total = stored && typeof stored.total === "number" ? stored.total
+    : Math.round(scores.reduce(function(sum, s){ return sum + (s||0); }, 0)/8);
+  var praise;
+  if(checked < 8) praise = "Check every activity to finish your score. Tap an activity to go back.";
+  else if(total >= 90) praise = "Amazing work! You are a logic star.";
+  else if(total >= 70) praise = "Great job! Your logic is strong.";
+  else if(total >= 50) praise = "Good effort! Play again and try to beat your score.";
+  else praise = "Keep practicing. You can do it!";
+
+  var rows = LG_META.map(function(m, i){
+    var s = scores[i];
+    var cls = s === null ? "none" : (s >= 85 ? "good" : (s >= 60 ? "mid" : "low"));
+    var label = s === null ? "Not checked yet" : s + "%";
+    return '<button type="button" class="summary-row" data-action="goto" data-idx="'+i+'" data-fid="sum-'+i+'">'
+      + '<span class="s-num">'+(i+1)+'</span><span>'+m.title+'</span>'
+      + '<span class="s-score '+cls+'">'+label+'</span></button>';
+  }).join("");
+
+  return '<div class="progress-row"><span class="progress-text">Your Results</span>'
+    + '<span class="progress-level">Level '+logicAktif.level+'</span></div>'
+    + '<section class="card" aria-label="Results">'
+    + '<div class="total-hero"><div class="total-num">'+total+'%</div>'
+    + '<div class="total-label">Total score from your first checks</div></div>'
+    + '<p class="praise">'+praise+'</p>'
+    + (checked === 8 ? '<p style="text-align:center;margin:0"><span class="selesai-note">Misi Hari ini Selesai 👍🏻</span></p>' : '')
+    + (checked === 8
+        ? '<p class="level-note" style="text-align:center;margin:0 0 14px">'
+          + (total >= 85 ? "85% or more! Do it again next Sunday to move up a level."
+             : total < 70 ? "Below 70%. Two Sundays in a row below 70% moves you down a level."
+             : "Two Sundays in a row at 85% or more moves you up a level.")
+          + '</p>'
+        : '')
+    + '<div class="summary-list">'+rows+'</div>'
+    + '</section>'
+    + '<nav class="bottom-nav" aria-label="Results navigation">'
+    + '<button type="button" class="nav-btn" data-action="back" data-fid="sum-back">Back</button>'
+    + '<button type="button" class="check-btn" data-action="play-again" data-fid="play-again">Play Again</button>'
+    + '<button type="button" class="nav-btn" data-action="home" data-fid="sum-home">Home</button>'
+    + '</nav>';
+}
+
+function lgTouch(i){
+  var st = lgActState(i);
+  st.showMarks = false;
+  st.lastScore = null;
+}
+/* Typing updates state in place without re-rendering, so the phone
+   keyboard stays open while the child types. */
+function lgClearMarksInPlace(st){
+  if(!st.showMarks) return;
+  st.showMarks = false;
+  st.lastScore = null;
+  document.querySelectorAll("#logicScreen .mark-ok, #logicScreen .mark-bad").forEach(function(el){
+    el.classList.remove("mark-ok", "mark-bad");
+  });
+  document.querySelectorAll("#logicScreen .badge, #logicScreen .q-mark").forEach(function(el){ el.remove(); });
+  var fb = document.getElementById("feedback");
+  if(fb) fb.remove();
+}
+document.getElementById("logicScreen").addEventListener("input", function(e){
+  var input = e.target.closest ? e.target.closest("input[data-num-act], input[data-coord-act]") : null;
+  if(!input) return;
+  var isCoord = input.hasAttribute("data-coord-act");
+  var clean;
+  if(isCoord){
+    /* Letter first, then number, like B2. Typing 2B is tidied to B2. */
+    var raw = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    var letter = raw.match(/[A-Z]/), digit = raw.match(/[0-9]/);
+    clean = letter && digit ? letter[0] + digit[0] : raw.slice(0, 1);
+  } else {
+    clean = input.value.replace(/[^0-9]/g, "").slice(0, 3);
+    if(clean.length > 1) clean = clean.replace(/^0+(?=\d)/, "");
+  }
+  if(input.value !== clean) input.value = clean;
+  var st = lgActState(Number(isCoord ? input.dataset.coordAct : input.dataset.numAct));
+  var idx = Number(input.dataset.idx);
+  var store = isCoord ? st.ans.answers : st.ans.values;
+  if(store[idx] !== clean){
+    store[idx] = clean;
+    lgClearMarksInPlace(st);
+  }
+  input.classList.toggle("filled", clean !== "");
+});
+document.getElementById("logicScreen").addEventListener("focusin", function(e){
+  var input = e.target.closest ? e.target.closest("input[data-num-act], input[data-coord-act]") : null;
+  if(input && input.value) input.select();
+});
+document.getElementById("logicScreen").addEventListener("keydown", function(e){
+  if(e.key !== "Enter") return;
+  var input = e.target.closest ? e.target.closest("input[data-num-act], input[data-coord-act]") : null;
+  if(!input) return;
+  e.preventDefault();
+  var inputs = Array.prototype.slice.call(document.querySelectorAll("#logicScreen input[data-num-act], #logicScreen input[data-coord-act]"));
+  var pos = inputs.indexOf(input);
+  if(pos >= 0 && pos < inputs.length - 1){
+    inputs[pos+1].focus();
+    if(inputs[pos+1].value) inputs[pos+1].select();
+  } else {
+    input.blur();
+  }
+});
+
+document.getElementById("logicScreen").addEventListener("click", function(e){
+  var btn = e.target.closest("[data-action]");
+  if(!btn || btn.disabled) return;
+  var action = btn.dataset.action;
+  var screen = L().screen;
+  var i = screen < 8 ? screen : 7;
+  var st = lgActState(i), ans = st.ans;
+  var id = LG_META[i].id, d = lgData()[id];
+
+  if(["goto","results","back","next","play-again","check","home"].indexOf(action) !== -1
+      && document.activeElement && document.activeElement.tagName === "INPUT"){
+    document.activeElement.blur();
+  }
+  if(action === "home"){
+    tampil("dash"); renderDashboard();
+    return;
+  }
+  if(action === "goto"){
+    var target = Number(btn.dataset.idx);
+    if(!lgUnlocked(target)) return;
+    L().screen = target;
+    lgRender("top");
+    return;
+  }
+  if(action === "results"){
+    if(!lgAllChecked()) return;
+    L().screen = 8;
+    selesaiLogic();
+    lgRender("top");
+    return;
+  }
+  if(action === "back"){
+    L().screen = Math.max(0, screen - 1);
+    lgRender("top");
+    return;
+  }
+  if(action === "next"){
+    if(screen < 8 && lgActState(screen).firstScore === null) return;
+    L().screen = Math.min(8, screen + 1);
+    if(L().screen === 8) selesaiLogic();
+    lgRender("top");
+    return;
+  }
+  if(action === "play-again"){
+    lgState = lgFreshState();
+    lgSavedThisRun = false;
+    lgRender("top");
+    return;
+  }
+  if(action === "check"){
+    var result = lgScoreActivity(i);
+    if(st.firstScore === null) st.firstScore = result.percent;
+    st.lastScore = result.percent;
+    st.showMarks = true;
+    lgRender("feedback");
+    return;
+  }
+
+  /* Activity actions */
+  if(action === "palette"){
+    ans.selected = Number(btn.dataset.color);
+  } else if(action === "cell"){
+    var idx = Number(btn.dataset.idx);
+    ans.fills[idx] = (ans.fills[idx] === ans.selected && ans.selected !== 0) ? 0 : ans.selected;
+    lgTouch(i);
+  } else if(action === "dot"){
+    var dotIdx = Number(btn.dataset.idx);
+    if(ans.path.indexOf(dotIdx) === -1 && ans.path.length < d.points.length){
+      ans.path.push(dotIdx);
+      lgTouch(i);
+    }
+  } else if(action === "undo"){
+    ans.path.pop();
+    lgTouch(i);
+  } else if(action === "clear-path"){
+    ans.path = [];
+    lgTouch(i);
+  } else if(action === "shape-pos"){
+    ans.selected = Number(btn.dataset.idx);
+  } else if(action === "arrow"){
+    ans.values[ans.selected] = btn.dataset.dir;
+    lgTouch(i);
+    var nextEmpty = ans.values.indexOf(null);
+    if(nextEmpty !== -1) ans.selected = nextEmpty;
+    else if(ans.selected < ans.values.length-1) ans.selected++;
+  } else if(action === "line"){
+    var li = Number(btn.dataset.idx);
+    ans.on[li] = !ans.on[li];
+    lgTouch(i);
+  } else if(action === "treasure-choice"){
+    ans.answers[Number(btn.dataset.qidx)] = Number(btn.dataset.idx);
+    lgTouch(i);
+  } else if(action === "piece"){
+    ans.selectedPiece = ans.selectedPiece === btn.dataset.id ? null : btn.dataset.id;
+  } else if(action === "slot"){
+    var slotId = btn.dataset.id;
+    var placedId = ans.placed[slotId];
+    if(ans.selectedPiece){
+      if(placedId === ans.selectedPiece){
+        delete ans.placed[slotId];
+      } else {
+        Object.keys(ans.placed).forEach(function(k){
+          if(ans.placed[k] === ans.selectedPiece) delete ans.placed[k];
+        });
+        ans.placed[slotId] = ans.selectedPiece;
+      }
+      ans.selectedPiece = null;
+      lgTouch(i);
+    } else if(placedId){
+      delete ans.placed[slotId];
+      lgTouch(i);
+    }
+  }
+  lgRender("keep");
+});
+
+
+    function lgRender(mode){
+      var active = document.activeElement;
+      var fid = active && active.dataset ? active.dataset.fid : null;
+      var scrollY = window.scrollY;
+      var screen = L().screen;
+      document.getElementById("logicApp").innerHTML =
+        screen >= 8 ? lgRenderSummary() : lgRenderActivity(screen);
+      if(mode === "top"){
+        window.scrollTo(0, 0);
+      } else if(mode === "feedback"){
+        var fb = document.getElementById("feedback");
+        if(fb) fb.scrollIntoView({block:"center", behavior:"auto"});
+      } else {
+        window.scrollTo(0, scrollY);
+        if(fid){
+          var el = document.querySelector('#logicScreen [data-fid="'+fid+'"]');
+          if(el && document.activeElement !== el) el.focus({preventScroll:true});
+        }
+      }
+    }
+
+    /* Skor sesi = rata-rata persen cek pertama kedelapan aktivitas.
+       Disimpan seperti misi biasa di hasil[tanggal]: skor = persen akhir,
+       total = 100 (jadi persen terbaca benar), skorPertama permanen,
+       persen cek pertama tiap aktivitas ikut disimpan. */
+    
+    logicAktif = LOGIC_SESSIONS[0];
+    lgState = lgFreshState();
+    lgSavedThisRun = false;
+    document.getElementById("logicLevelChip").textContent = "Level " + logicAktif.level;
+    document.getElementById("logicClose").addEventListener("click", function(){ location.reload(); });
+    lgRender("top");
+    </script>
+  </body>
 </html>
