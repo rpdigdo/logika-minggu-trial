@@ -1041,11 +1041,10 @@ var lgState = null;
 var lgSavedThisRun = false;
 function L(){ return lgState; }
 function lgActState(i){ return lgState.acts[i]; }
-/* Sequential play: an activity unlocks only after every activity before
-   it has been checked. Pressing Check opens Next; fixing answers after
-   Check never re-locks it. */
+/* MOCKUP ONLY (Boss 20 Des 2026): semua aktivitas terbuka supaya Boss bisa
+   loncat saat tes/ACC. Di web utama/launch urutannya tetap terkunci:
+   aktivitas terbuka hanya setelah aktivitas sebelumnya di-Check. */
 function lgUnlocked(idx){
-  for(var j=0;j<idx;j++) if(lgActState(j).firstScore === null) return false;
   return true;
 }
 function lgAllChecked(){
@@ -1700,13 +1699,14 @@ function lgRenderActivity(i){
     + LG_RENDERERS[meta.id](i, st, marks)
     + lgFeedbackHTML(st)
     + '</section>'
-    + (checked ? "" : '<p class="lock-hint">Press Check to unlock '+(i===7?"Results":"Next")+'.</p>')
     + '<nav class="bottom-nav" aria-label="Activity navigation">'
     + '<button type="button" class="nav-btn" data-action="back" data-fid="nav-back" '+(i===0?"disabled":"")+'>Back</button>'
     + '<button type="button" class="check-btn" data-action="check" data-fid="nav-check">Check</button>'
-    + '<button type="button" class="nav-btn" data-action="next" data-fid="nav-next"'
-    + (checked ? "" : ' disabled aria-label="'+(i===7?"Results":"Next")+', locked until you press Check"')
-    + '>'+(checked ? "" : lockSVG)+(i===7?"Results":"Next")+'</button>'
+    /* MOCKUP ONLY (Boss 20 Des 2026): Next selalu terbuka supaya Boss bisa
+       loncat antaraktivitas saat tes. Di web utama/launch Next tetap
+       terkunci sampai Check. */
+    + '<button type="button" class="nav-btn" data-action="next" data-fid="nav-next">'
+    + (i===7?"Results":"Next")+'</button>'
     + '</nav>';
 }
 
@@ -1854,7 +1854,7 @@ document.getElementById("logicScreen").addEventListener("click", function(e){
     return;
   }
   if(action === "next"){
-    if(screen < 8 && lgActState(screen).firstScore === null) return;
+    /* MOCKUP ONLY: tanpa syarat Check (launch tetap terkunci). */
     L().screen = Math.min(8, screen + 1);
     if(L().screen === 8) selesaiLogic();
     lgRender("top");
