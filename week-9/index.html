@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Sunday Logic Week 9 — Level 1</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:Verdana,Geneva,sans-serif;background:#FFF8E7;color:#1F2937}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 14px 110px}
+  .mock{background:#FF9600;color:#1F2937;border:3px solid #1F2937;border-radius:14px;padding:10px 12px;font-weight:bold;text-align:center;box-shadow:0 4px 0 #1F2937}
+  h1{font-size:24px;margin:16px 0 2px;color:#14532D}
+  .sub{color:#374151;font-weight:bold;margin-bottom:10px}
+  .dots{display:flex;gap:6px;justify-content:center;margin:12px 0}
+  .dots span{width:30px;height:30px;border-radius:50%;border:3px solid #1F2937;background:#fff;color:#1F2937;font-weight:bold;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .dots span.now{background:#FFC800}
+  .dots span.done{background:#58CC02;color:#fff}
+  .card{background:#fff;border:3px solid #1F2937;border-radius:18px;padding:16px;box-shadow:0 5px 0 #1F2937}
+  h2{margin:0 0 6px;font-size:21px;color:#14532D}
+  .ins{font-size:17px;line-height:1.45;color:#111827}
+  .ex{background:#E0F2FE;border:2px dashed #0369A1;border-radius:12px;padding:9px 11px;color:#0C4A6E;font-weight:bold;margin:10px 0}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#FFF8E7;border-top:3px solid #1F2937;padding:10px}
+  .barin{max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center}
+  button{font-family:inherit;cursor:pointer}
+  .btn{flex:1;border:3px solid #1F2937;border-radius:14px;padding:14px;font-size:18px;font-weight:bold;box-shadow:0 4px 0 #1F2937}
+  .check{background:#58CC02;color:#fff}
+  .next{background:#1CB0F6;color:#fff}
+  .next:disabled{background:#D1D5DB;color:#4B5563;box-shadow:none;cursor:not-allowed}
+  .score{font-weight:bold;font-size:18px;color:#14532D;min-width:64px;text-align:center}
+  .palette{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .pal{border:3px solid #1F2937;border-radius:12px;padding:9px 11px;font-weight:bold;color:#111827}
+  .pal.sel{outline:4px solid #111827;outline-offset:2px}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+  .cell{aspect-ratio:1;border:2px solid #374151;border-radius:6px;background:#fff;color:#111827;font-weight:bold;font-size:15px;padding:0}
+  svg{width:100%;height:auto;display:block;background:#FFFBEB;border:3px solid #1F2937;border-radius:14px}
+  .hint{font-weight:bold;color:#7C2D12;font-size:17px;margin:10px 0}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{border:2px solid #1F2937;border-radius:12px;padding:8px 10px;background:#FFFBEB;font-weight:bold;color:#111827}
+  .basket{border:2px solid #965A28;background:#FEF3C7;border-radius:14px;padding:10px;margin:10px 0}
+  .items{font-size:30px;letter-spacing:4px}
+  input[type=number],input[type=text]{font-family:inherit;font-size:20px;font-weight:bold;color:#111827;border:3px solid #1F2937;border-radius:12px;padding:9px;width:110px;text-align:center;background:#fff}
+  .row{display:flex;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+  .shape{font-size:34px;width:48px;text-align:center}
+  .arrow{border:3px solid #1F2937;background:#fff;border-radius:12px;font-size:24px;width:52px;height:52px;color:#111827}
+  .arrow.sel{background:#FFC800}
+  .map{display:grid;grid-template-columns:28px repeat(9,1fr);gap:2px;align-items:center;text-align:center;font-weight:bold;color:#111827}
+  .map .hd{font-size:15px}
+  .map .sq{aspect-ratio:1;border:2px solid #9CA3AF;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px}
+  .choice{border:3px solid #1F2937;background:#fff;border-radius:12px;padding:11px 14px;font-size:17px;font-weight:bold;color:#111827}
+  .choice.sel{background:#FFC800}
+  .scene{position:relative;height:340px;background:#E0F2FE;border:3px solid #1F2937;border-radius:14px;overflow:hidden}
+  .slot{position:absolute;border:3px dashed;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:bold;font-size:13px;color:#111827;padding:4px;background:rgba(255,255,255,.55)}
+  .tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .piece{border:3px solid #1F2937;border-radius:12px;padding:10px;font-weight:bold;color:#111827;font-size:15px}
+  .piece.sel{outline:4px solid #111827;outline-offset:2px}
+  .piece.used{opacity:.35}
+  .path{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .step{background:#EDE9FE;border:2px solid #6D28D9;color:#4C1D95;border-radius:10px;padding:7px 9px;font-weight:bold}
+  .path input{width:76px;padding:7px;font-size:18px}
+  .big{font-size:44px;font-weight:bold;color:#14532D;text-align:center;margin:14px 0}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mock">MOCKUP untuk tes &amp; ACC Boss — skor TIDAK tercatat</div>
+  <h1>Sunday Logic — Level 1</h1>
+  <div class="sub">Week 9 · Sunday 27 December 2026 · 8 activities</div>
+  <div class="dots" id="dots"></div>
+  <div id="stage"></div>
+</div>
+<div class="bar"><div class="barin">
+  <button class="btn check" id="checkBtn">Check</button>
+  <div class="score" id="scoreBox"></div>
+  <button class="btn next" id="nextBtn" disabled>Next ➜</button>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const scores=[null,null,null,null,null,null,null,null];
+let cur=0, checked=false;
+const titles=["Color the Picture","Connect the Dots","Picture Sums","Shape Code","Complete the Picture","Treasure Map","Build the Picture","Number Path"];
+const ins=[
+ "Tap a colour, then tap each square to colour the fish.",
+ "Tap the dots in order from 1 to 10 to draw the boat.",
+ "Each picture has a value. Work out the total in each basket.",
+ "Use the code to turn each shape into an arrow.",
+ "Tap the missing lines to finish the house. Leave the wrong lines off.",
+ "Type the square where each picture is, like B2.",
+ "Tap a piece, then tap the dashed place of the same colour and shape.",
+ "Follow the path and type each answer in the box."];
+const ex=[
+ "Example: the orange squares are coloured orange.",
+ "Example: start at dot 1, then tap dot 2.",
+ "Example: one apple is worth 3, so two apples are worth 6.",
+ "Example: a square means left, so tap the left arrow.",
+ "Example: the missing roof line is switched on.",
+ "Example: the star is at B2, so type B2.",
+ "Example: the red sail piece goes in the red sail place.",
+ "Example: start at 8. 8 + 6 = 14, so type 14."];
+let checker=null;
+
+function dots(){
+  $("#dots").innerHTML=titles.map((t,i)=>`<span class="${i===cur?'now':scores[i]!==null?'done':''}">${i+1}</span>`).join("");
+}
+function shell(body){
+  $("#stage").innerHTML=`<div class="card"><h2>${cur+1} of 8 · ${titles[cur]}</h2><div class="ins">${ins[cur]}</div><div class="ex">${ex[cur]}</div>${body}</div>`;
+  checked=false; $("#nextBtn").disabled=true; $("#scoreBox").textContent="";
+  $("#checkBtn").textContent = cur===7 ? "Check" : "Check";
+  dots();
+}
+
+/* 1 Color */
+const PAL={C:["cyan","#00B8D9"],O:["orange","#FF9600"],Y:["yellow","#FFC800"],G:["green","#58CC02"],P:["pink","#FF6FB5"]};
+const GRID=["CCCCCCCCCP","CCOOOCCPCC","COOOOOYCCC","OOYOOOOOCC","OOYOOOOOOC","OOYOOOOOCC","COOOOOYCCC","CCOOOCCGCC","CCCCCCCGCC","PCCCCCCGCC"];
+function act1(){
+  let sel="O"; const filled={};
+  shell(`<div class="palette">${Object.entries(PAL).map(([k,v])=>`<button class="pal ${k===sel?'sel':''}" data-pal="${k}" style="background:${v[1]}">${k} · ${v[0]}</button>`).join("")}</div>
+  <div class="grid">${GRID.join("").split("").map((ch,i)=>`<button class="cell" data-i="${i}" data-ch="${ch}">${ch}</button>`).join("")}</div>`);
+  document.querySelectorAll("[data-pal]").forEach(b=>b.onclick=()=>{sel=b.dataset.pal;document.querySelectorAll("[data-pal]").forEach(x=>x.classList.toggle("sel",x===b));});
+  document.querySelectorAll(".cell").forEach(c=>c.onclick=()=>{filled[c.dataset.i]=sel;c.style.background=PAL[sel][1];});
+  checker=()=>{let ok=0;document.querySelectorAll(".cell").forEach(c=>{if(filled[c.dataset.i]===c.dataset.ch)ok++;});return Math.round(ok/100*100);};
+}
+
+/* 2 Connect */
+const DOTS=[[5,1],[5,6],[8,6],[7,9],[3,9],[2,6],[5,6],[5,3],[7,6],[5,1]];
+const DECOY=[[1,1],[9,2],[1,9]];
+const DCOL=[["red","#FF2B2B"],["orange","#FF9600"],["yellow","#FFC800"],["green","#58CC02"],["cyan","#00B8D9"],["blue","#1CB0F6"],["purple","#A560E8"],["pink","#FF6FB5"],["brown","#965A28"],["black","#111827"]];
+function act2(){
+  let step=0; const clean=Array(10).fill(true);
+  shell(`<div class="hint" id="hint"></div><svg id="svg" viewBox="0 0 10 10"></svg>
+  <div class="ins">The last dot hides under the first dot. The ring shows the dot to tap next.</div>`);
+  const svg=$("#svg");
+  function draw(){
+    let h="";
+    for(let i=1;i<step;i++) h+=`<line x1="${DOTS[i-1][0]}" y1="${DOTS[i-1][1]}" x2="${DOTS[i][0]}" y2="${DOTS[i][1]}" stroke="#14532D" stroke-width="0.14"/>`;
+    DECOY.forEach(d=>h+=`<circle cx="${d[0]}" cy="${d[1]}" r="0.34" fill="#9CA3AF" stroke="#111827" stroke-width="0.07" data-decoy="1"/>`);
+    const order=DOTS.map((d,i)=>i).sort((a,b)=>(a===step?1:0)-(b===step?1:0));
+    order.forEach(i=>{
+      const d=DOTS[i];
+      if(i===step) h+=`<circle cx="${d[0]}" cy="${d[1]}" r="0.62" fill="none" stroke="#111827" stroke-width="0.1" stroke-dasharray="0.18 0.12"/>`;
+      h+=`<circle cx="${d[0]}" cy="${d[1]}" r="0.42" fill="${DCOL[i][1]}" stroke="#111827" stroke-width="0.07" data-dot="${i}" style="cursor:pointer"/>`;
+      h+=`<text x="${d[0]}" y="${d[1]+0.14}" text-anchor="middle" font-size="0.42" font-weight="bold" fill="${i===2?'#111827':'#fff'}" pointer-events="none">${i+1}</text>`;
+    });
+    svg.innerHTML=h;
+    $("#hint").textContent = step<10 ? `Next: tap dot ${step+1} (${DCOL[step][0]})` : "Boat finished! Tap Check.";
+    svg.querySelectorAll("[data-dot]").forEach(c=>c.onclick=()=>{
+      const i=+c.dataset.dot;
+      if(i===step){step++;draw();}
+      else if(step<10){clean[step]=false;$("#hint").textContent=`That was dot ${i+1}. Next: tap dot ${step+1} (${DCOL[step][0]})`;}
+    });
+    svg.querySelectorAll("[data-decoy]").forEach(c=>c.onclick=()=>{if(step<10){clean[step]=false;$("#hint").textContent=`That grey dot is a decoy. Next: tap dot ${step+1} (${DCOL[step][0]})`;}});
+  }
+  draw();
+  checker=()=>Math.round(clean.filter((c,i)=>c&&i<step).length/10*100);
+}
+
+/* 3 Picture Sums */
+function act3(){
+  const baskets=[["🍎🍎🍌",11],["🍇🍇🍎",17],["🍐🍌🍌",20],["🍐🍇🍎🍎🍎",26]];
+  shell(`<div class="legend"><span class="chip">🍎 apple = 3</span><span class="chip">🍌 banana = 5</span><span class="chip">🍇 grape = 7</span><span class="chip">🍐 pear = 10</span></div>
+  ${baskets.map((b,i)=>`<div class="basket"><div class="items">${b[0]}</div><div class="row"><b>Total =</b><input type="number" inputmode="numeric" data-ans="${b[1]}"></div></div>`).join("")}
+  <div class="basket"><div class="ins"><b>Reverse:</b> A basket has 2 pears and some apples. The total is 29. How many apples are there?</div>
+  <div class="row"><b>Apples =</b><input type="number" inputmode="numeric" data-ans="3"></div></div>`);
+  checker=()=>{const ins2=[...document.querySelectorAll("[data-ans]")];return Math.round(ins2.filter(i=>+i.value===+i.dataset.ans).length/ins2.length*100);};
+}
+
+/* 4 Shape Code */
+function act4(){
+  const code=[["■","#FF2B2B","left"],["●","#1CB0F6","down"],["▲","#58CC02","up"],["★","#FFC800","right"],["♥","#FF6FB5","down-left"]];
+  const seq=[["■","#FF2B2B","left"],["▲","#58CC02","up"],["●","#1CB0F6","down"],["★","#FFC800","right"],["♥","#FF6FB5","down-left"],["▲","#58CC02","up"],["■","#FF2B2B","left"],["★","#FFC800","right"],["●","#1CB0F6","down"]];
+  const arrows=[["left","←"],["up","↑"],["down","↓"],["right","→"],["down-left","↙"]];
+  shell(`<div class="legend">${code.map(c=>`<span class="chip"><span style="color:${c[1]};font-size:22px">${c[0]}</span> = ${c[2]}</span>`).join("")}</div>
+  ${seq.map((s,i)=>`<div class="row" data-row="${i}" data-ans="${s[2]}"><span class="shape" style="color:${s[1]}">${s[0]}</span>${arrows.map(a=>`<button class="arrow" data-dir="${a[0]}" title="${a[0]}">${a[1]}</button>`).join("")}</div>`).join("")}`);
+  document.querySelectorAll("[data-row]").forEach(r=>r.querySelectorAll(".arrow").forEach(b=>b.onclick=()=>{r.querySelectorAll(".arrow").forEach(x=>x.classList.toggle("sel",x===b));r.dataset.pick=b.dataset.dir;}));
+  checker=()=>{const rows=[...document.querySelectorAll("[data-row]")];return Math.round(rows.filter(r=>r.dataset.pick===r.dataset.ans).length/rows.length*100);};
+}
+
+/* 5 Complete */
+const SEG=[
+ ["roof-left",5,1,2,4,"missing"],["roof-right",5,1,8,4,"given"],["wall-left",2,4,2,9,"missing"],
+ ["wall-right",8,4,8,9,"missing"],["floor",2,9,8,9,"given"],["door-left",4,9,4,6,"missing"],
+ ["door-right",6,9,6,6,"missing"],["door-top",4,6,6,6,"missing"],["chimney",7,2,7,4,"missing"],
+ ["decoy-wing-left",2,6,0,6,"decoy"],["decoy-wing-right",8,6,10,6,"decoy"]];
+function act5(){
+  const on=new Set();
+  shell(`<svg id="svg" viewBox="-0.4 0 10.8 10"></svg><div class="ins">Tap a dashed line to switch it on. Tap again to switch it off.</div>`);
+  const svg=$("#svg");
+  function draw(){
+    let h=`<circle cx="7" cy="6" r="0.45" fill="#00B8D9" stroke="#111827" stroke-width="0.08"/>`;
+    SEG.forEach(s=>{
+      const [id,x1,y1,x2,y2,st]=s;
+      let stroke="#9CA3AF",dash='stroke-dasharray="0.25 0.18"',w=0.13;
+      if(st==="given"){stroke="#111827";dash="";w=0.16;}
+      if(on.has(id)){stroke=st==="decoy"?"#FF2B2B":"#58CC02";dash="";w=0.2;}
+      h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="rgba(0,0,0,0.01)" stroke-width="0.7" data-seg="${id}" data-st="${st}" style="cursor:pointer"/>`;
+      h+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-width="${w}" ${dash} pointer-events="none"/>`;
+    });
+    svg.innerHTML=h;
+    svg.querySelectorAll("[data-seg]").forEach(l=>l.onclick=()=>{if(l.dataset.st==="given")return;const id=l.dataset.seg;on.has(id)?on.delete(id):on.add(id);draw();});
+  }
+  draw();
+  checker=()=>{const miss=SEG.filter(s=>s[5]==="missing"&&on.has(s[0])).length;const dec=SEG.filter(s=>s[5]==="decoy"&&on.has(s[0])).length;return Math.max(0,Math.round((miss-dec)/7*100));};
+}
+
+/* 6 Treasure Map */
+function act6(){
+  const objs={C3:"🍎",G2:"🍌",E6:"🍇",B8:"🍐",H7:"🍋",A5:"🍈",I4:"🍑",F9:"🫐"};
+  const qs=[["apple","🍎","C3"],["banana","🍌","G2"],["grape","🍇","E6"],["pear","🍐","B8"],["lemon","🍋","H7"],["melon","🍈","A5"],["peach","🍑","I4"]];
+  let h=`<div class="map"><span></span>${"ABCDEFGHI".split("").map(c=>`<span class="hd">${c}</span>`).join("")}`;
+  for(let r=1;r<=9;r++){h+=`<span class="hd">${r}</span>`;for(const c of "ABCDEFGHI"){h+=`<span class="sq">${objs[c+r]||""}</span>`;}}
+  h+=`</div>`;
+  shell(h+qs.map(q=>`<div class="row"><b>${q[1]} ${q[0]} is at</b><input type="text" autocapitalize="characters" data-ans="${q[2]}" placeholder="B2"></div>`).join("")
+  +`<div class="ins"><b>Reverse:</b> What is at F9?</div><div class="palette" id="rev">${["plum","peach","lemon","grape"].map(c=>`<button class="choice" data-c="${c}">${c}</button>`).join("")}</div>`);
+  let pick="";
+  document.querySelectorAll("#rev .choice").forEach(b=>b.onclick=()=>{pick=b.dataset.c;document.querySelectorAll("#rev .choice").forEach(x=>x.classList.toggle("sel",x===b));});
+  const norm=v=>{v=v.trim().toUpperCase();const m=v.match(/^(\d)([A-I])$/);return m?m[2]+m[1]:v;};
+  checker=()=>{const ins2=[...document.querySelectorAll("[data-ans]")];let ok=ins2.filter(i=>norm(i.value)===i.dataset.ans).length;if(pick==="plum")ok++;return Math.round(ok/8*100);};
+}
+
+/* 7 Build */
+function act7(){
+  const pieces=[
+   ["sail-big","Red big sail","#FF2B2B","▲"],["sail-small","Purple small sail","#A560E8","▲"],
+   ["mast","Brown mast","#965A28","▮"],["hull","Orange boat hull","#FF9600","⛵"],
+   ["flag","Pink flag","#FF6FB5","⚑"],["sun","Yellow sun","#FFC800","☀"],
+   ["cloud","Cyan cloud","#00B8D9","☁"],["wave","Blue wave","#1CB0F6","〰"],
+   ["decoy-star","Green star","#58CC02","★"],["decoy-heart","Black heart","#333333","♥"]];
+  const slots=[
+   ["sail-big","Red big sail","#FF2B2B","right:16%;top:24%;width:30%;height:34%"],
+   ["sail-small","Purple small sail","#A560E8","left:16%;top:32%;width:24%;height:26%"],
+   ["mast","Brown mast","#965A28","left:46%;top:16%;width:9%;height:48%"],
+   ["hull","Orange boat hull","#FF9600","left:20%;bottom:14%;width:60%;height:16%"],
+   ["flag","Pink flag","#FF6FB5","left:53%;top:4%;width:20%;height:11%"],
+   ["sun","Yellow sun","#FFC800","right:3%;top:3%;width:19%;height:17%"],
+   ["cloud","Cyan cloud","#00B8D9","left:3%;top:4%;width:24%;height:14%"],
+   ["wave","Blue wave","#1CB0F6","left:14%;bottom:2%;width:72%;height:10%"]];
+  let sel=null; const placed={};
+  shell(`<div class="scene">${slots.map(s=>`<button class="slot" data-slot="${s[0]}" style="${s[3]};border-color:${s[2]};background:${s[2]}33">${s[1]} place</button>`).join("")}</div>
+  <div class="tray">${pieces.map(p=>`<button class="piece" data-piece="${p[0]}" style="background:${p[2]}33"><span style="color:${p[2]};font-size:20px">${p[3]}</span> ${p[1]}</button>`).join("")}</div>`);
+  document.querySelectorAll("[data-piece]").forEach(b=>b.onclick=()=>{sel=b.dataset.piece;document.querySelectorAll("[data-piece]").forEach(x=>x.classList.toggle("sel",x===b));});
+  document.querySelectorAll("[data-slot]").forEach(sl=>sl.onclick=()=>{
+    if(!sel)return;
+    const p=pieces.find(x=>x[0]===sel);
+    placed[sl.dataset.slot]=sel;
+    sl.style.background=p[2]; sl.style.color="#fff"; sl.textContent=p[1];
+    document.querySelectorAll("[data-piece]").forEach(x=>x.classList.toggle("used",Object.values(placed).includes(x.dataset.piece)));
+    sel=null;document.querySelectorAll("[data-piece]").forEach(x=>x.classList.remove("sel"));
+  });
+  checker=()=>Math.round(slots.filter(s=>placed[s[0]]===s[0]).length/slots.length*100);
+}
+
+/* 8 Number Path */
+function act8(){
+  const steps=["+6","x2","-10","+17","-15","x2","+12","-20","+9","x2","-25","+18","-13","x2","-30","+21"];
+  const ans=[14,28,18,35,20,40,52,32,41,82,57,75,62,124,94,115];
+  shell(`<div class="path"><span class="chip" style="font-size:20px">Start 8</span>${steps.map((s,i)=>`<span class="step">${s}</span><input type="number" inputmode="numeric" data-ans="${ans[i]}">`).join("")}</div>`);
+  checker=()=>{const ins2=[...document.querySelectorAll("[data-ans]")];return Math.round(ins2.filter(i=>+i.value===+i.dataset.ans).length/ins2.length*100);};
+}
+
+const acts=[act1,act2,act3,act4,act5,act6,act7,act8];
+function show(){acts[cur]();}
+$("#checkBtn").onclick=()=>{
+  if(!checked){scores[cur]=checker();checked=true;}
+  $("#scoreBox").textContent=scores[cur]+"%";
+  $("#nextBtn").disabled=false;
+  $("#nextBtn").textContent=cur===7?"Finish ★":"Next ➜";
+  dots();
+};
+$("#nextBtn").onclick=()=>{
+  if(cur<7){cur++;show();window.scrollTo(0,0);return;}
+  const avg=Math.round(scores.reduce((a,b)=>a+b,0)/8);
+  $("#stage").innerHTML=`<div class="card"><h2>Mockup finished!</h2><div class="big">${avg}%</div>
+  ${titles.map((t,i)=>`<div class="row"><b>${i+1}. ${t}</b><span>${scores[i]}%</span></div>`).join("")}
+  <div class="ex">Ini mockup untuk tes &amp; ACC Boss. Skor tidak tercatat.</div>
+  <button class="btn check" style="width:100%" onclick="location.reload()">Play again</button></div>`;
+  $("#checkBtn").disabled=true;$("#nextBtn").disabled=true;$("#scoreBox").textContent=avg+"%";dots();
+};
+show();
+</script>
+</body>
+</html>
