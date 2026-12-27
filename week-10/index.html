@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Mockup Sunday Logic Week 9 — Level 2</title>
+    <title>Mockup Sunday Logic Week 10 — Level 2</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -766,15 +766,15 @@
       <div id="logicApp"></div>
     </main>
     <script>
-    /* Mockup Week 9: renderer + CSS disalin persis dari web utama
-       (misi-harian-anak, sesi Logic 20 Des 2026). Hanya data sesi diganti
-       set 27 Des; tanpa login/Firestore, skor tidak disimpan. */
+    /* Mockup Week 10: renderer + CSS dari web utama (misi-harian-anak)
+       + perbaikan verifikasi 27 Des 2026 (lihat cron-log). Data sesi
+       set 3 Jan 2027; tanpa login/Firestore, skor tidak disimpan. */
     var db = {hasil:{}};
     function skorResmi(h){ return h && typeof h.skorPertama === "number" ? h.skorPertama : null; }
     function tampil(){}
     function renderDashboard(){}
     function selesaiLogic(){ /* mockup: tidak menyimpan skor */ }
-    const LOGIC_SESSIONS = [{"id": "2027-01-03", "mapel": "Logic", "subj": "logic", "level": 2, "intro": "Sunday is Logic day! Eight fun brain games are waiting for you: coloring, dots, picture sums, codes, maps, and more. Take your time and have fun!", "activities": {"color": {"palette": [{"name": "Cyan", "hex": "#00B8D9", "text": "#1F1F1F"}, {"name": "Green", "hex": "#58CC02", "text": "#1F1F1F"}, {"name": "Yellow", "hex": "#FFC800", "text": "#1F1F1F"}, {"name": "Orange", "hex": "#FF9600", "text": "#1F1F1F"}, {"name": "Pink", "hex": "#FF6FB5", "text": "#1F1F1F"}], "rows": ["1111111111", "1122222211", "1223333222", "1234444321", "1234554321", "1234444321", "1223333221", "1122222211", "1112111211", "1111111111"]}, "dots": {"points": [[160, 32], [211, 83], [211, 186], [262, 262], [186, 237], [186, 288], [134, 288], [134, 237], [58, 262], [109, 186], [109, 83], [160, 32]], "decoys": [{"point": [32, 32], "name": "black", "hex": "#222222", "text": "#fff"}, {"point": [288, 58], "name": "gray", "hex": "#9AA0A6", "text": "#fff"}, {"point": [32, 288], "name": "silver", "hex": "#C0C6CE", "text": "#333"}, {"point": [288, 288], "name": "white", "hex": "#FFFFFF", "text": "#333"}]}, "sums": {"key": {"lemon": 4, "peach": 6, "melon": 9, "plum": 12}, "baskets": [["lemon", "lemon", "peach"], ["melon", "peach", "lemon"], ["plum", "melon"], ["plum", "peach", "peach", "lemon"], ["plum", "plum", "lemon", "lemon", "lemon"]], "reverse": {"basket": 4, "unknown": "lemon", "total": 36, "count": true, "label": "A basket has 2 plums and some lemons. The total is 36. How many lemons are there?"}}, "code": {"key": [{"shape": "circle", "color": "#FF2B2B", "colorName": "red", "arrow": "right"}, {"shape": "square", "color": "#0066FF", "colorName": "blue", "arrow": "up"}, {"shape": "triangle", "color": "#FFD400", "colorName": "yellow", "arrow": "down"}, {"shape": "star", "color": "#00B050", "colorName": "green", "arrow": "left"}, {"shape": "heart", "color": "#A560E8", "colorName": "purple", "arrow": "down-left"}, {"shape": "diamond", "color": "#FF6FB5", "colorName": "pink", "arrow": "up-right"}], "seq": [1, 5, 2, 4, 3, 0, 5, 1, 4, 2, 3, 0]}, "complete": {"segments": [{"a": [100, 20], "b": [100, 150], "kind": "present"}, {"a": [100, 30], "b": [160, 120], "kind": "missing"}, {"a": [100, 120], "b": [160, 120], "kind": "missing"}, {"a": [100, 45], "b": [55, 120], "kind": "missing"}, {"a": [55, 120], "b": [100, 120], "kind": "present"}, {"a": [35, 155], "b": [165, 155], "kind": "missing"}, {"a": [35, 155], "b": [55, 185], "kind": "missing"}, {"a": [55, 185], "b": [145, 185], "kind": "present"}, {"a": [145, 185], "b": [165, 155], "kind": "missing"}, {"a": [100, 20], "b": [132, 32], "kind": "missing"}, {"a": [18, 60], "b": [18, 110], "kind": "decoy"}, {"a": [182, 60], "b": [182, 110], "kind": "decoy"}]}, "treasure": {"size": 9, "items": [{"name": "lemon", "col": 1, "row": 2}, {"name": "peach", "col": 7, "row": 1}, {"name": "melon", "col": 3, "row": 5}, {"name": "plum", "col": 5, "row": 7}, {"name": "apple", "col": 0, "row": 6}, {"name": "banana", "col": 8, "row": 4}, {"name": "grape", "col": 2, "row": 8}, {"name": "pear", "col": 6, "row": 3}], "questions": [{"type": "find", "item": 0}, {"type": "find", "item": 1}, {"type": "find", "item": 2}, {"type": "find", "item": 3}, {"type": "find", "item": 4}, {"type": "find", "item": 5}, {"type": "find", "item": 6}, {"type": "reverse", "col": 6, "row": 3, "choices": [7, 1, 3, 6]}]}, "build": {"viewBox": [320, 240], "slots": [{"id": "nose", "name": "Red rocket nose", "color": "#FF2B2B", "shape": {"kind": "poly", "points": "160,18 128,72 192,72"}}, {"id": "body", "name": "Cyan rocket body", "color": "#00B8D9", "shape": {"kind": "poly", "points": "128,72 192,72 192,168 128,168"}}, {"id": "window", "name": "Yellow round window", "color": "#FFC800", "shape": {"kind": "circle", "cx": 160, "cy": 108, "r": 22}}, {"id": "fin-left", "name": "Orange left fin", "color": "#FF9600", "shape": {"kind": "poly", "points": "128,118 88,182 128,168"}}, {"id": "fin-right", "name": "Purple right fin", "color": "#A560E8", "shape": {"kind": "poly", "points": "192,118 232,182 192,168"}}, {"id": "flame", "name": "Pink flame", "color": "#FF6FB5", "shape": {"kind": "poly", "points": "140,168 180,168 160,222"}}, {"id": "star", "name": "Yellow star", "color": "#FFD400", "shape": {"kind": "poly", "points": "52,22 60,44 84,45 65,59 71,82 52,68 33,82 39,59 20,45 44,44"}}, {"id": "moon", "name": "Blue moon", "color": "#1CB0F6", "shape": {"kind": "poly", "points": "272,24 246,48 272,78 252,84 228,58 238,32 258,20"}}, {"id": "cloud", "name": "Green cloud", "color": "#58CC02", "shape": {"kind": "ellipse", "cx": 262, "cy": 196, "rx": 44, "ry": 20}}], "decoys": [{"id": "decoy-heart", "name": "Black heart", "color": "#333333", "shape": {"kind": "poly", "points": "40,70 12,42 8,22 20,10 34,16 40,26 46,16 60,10 72,22 68,42"}}, {"id": "decoy-boat", "name": "Brown boat", "color": "#965A28", "shape": {"kind": "poly", "points": "8,44 72,44 58,66 22,66"}}, {"id": "decoy-fish", "name": "Grey fish", "color": "#9AA0A6", "shape": {"kind": "poly", "points": "8,40 44,18 44,62 72,40 44,62"}}], "tray": ["fin-right", "decoy-heart", "body", "star", "flame", "nose", "cloud", "window", "decoy-boat", "fin-left", "moon", "decoy-fish"], "decor": ""}, "path": {"start": 9, "ops": [["+", 7], ["x", 2], ["-", 12], ["+", 19], ["-", 16], ["x", 2], ["+", 14], ["-", 22], ["+", 11], ["x", 2], ["-", 27], ["+", 20], ["-", 15], ["x", 2], ["-", 34], ["+", 23], ["-", 18], ["+", 9]]}}}];
+    const LOGIC_SESSIONS = [{"id": "2027-01-03", "mapel": "Logic", "subj": "logic", "level": 2, "intro": "Sunday is Logic day! Eight fun brain games are waiting for you: coloring, dots, picture sums, codes, maps, and more. Take your time and have fun!", "activities": {"color": {"palette": [{"name": "Cyan", "hex": "#00B8D9", "text": "#1F1F1F"}, {"name": "Green", "hex": "#58CC02", "text": "#1F1F1F"}, {"name": "Yellow", "hex": "#FFC800", "text": "#1F1F1F"}, {"name": "Orange", "hex": "#FF9600", "text": "#1F1F1F"}, {"name": "Pink", "hex": "#FF6FB5", "text": "#1F1F1F"}], "rows": ["1111111111", "1122222211", "1223333221", "1234444321", "1234554321", "1234444321", "1223333221", "1122222211", "1112112111", "1111111111"]}, "dots": {"points": [[160, 32], [211, 83], [211, 186], [262, 262], [186, 237], [186, 288], [134, 288], [134, 237], [58, 262], [109, 186], [109, 83], [160, 32]], "decoys": [{"point": [32, 32], "name": "black", "hex": "#222222", "text": "#fff"}, {"point": [288, 58], "name": "gray", "hex": "#9AA0A6", "text": "#fff"}, {"point": [28, 160], "name": "silver", "hex": "#C0C6CE", "text": "#333"}, {"point": [292, 160], "name": "white", "hex": "#FFFFFF", "text": "#333"}]}, "sums": {"key": {"lemon": 4, "peach": 6, "melon": 9, "plum": 12}, "baskets": [["lemon", "lemon", "peach"], ["melon", "peach", "lemon"], ["plum", "melon"], ["plum", "peach", "peach", "lemon"], ["plum", "plum", "lemon", "lemon", "lemon"]], "reverse": {"basket": 4, "unknown": "lemon", "total": 36, "count": true, "label": "A basket has 2 plums and some lemons. The total is 36. How many lemons are there?"}}, "code": {"key": [{"shape": "circle", "color": "#FF2B2B", "colorName": "red", "arrow": "right"}, {"shape": "square", "color": "#0066FF", "colorName": "blue", "arrow": "up"}, {"shape": "triangle", "color": "#FFD400", "colorName": "yellow", "arrow": "down"}, {"shape": "star", "color": "#00B050", "colorName": "green", "arrow": "left"}, {"shape": "heart", "color": "#A560E8", "colorName": "purple", "arrow": "down-left"}, {"shape": "diamond", "color": "#FF6FB5", "colorName": "pink", "arrow": "up-right"}], "seq": [1, 5, 2, 4, 3, 0, 5, 1, 4, 2, 3, 0]}, "complete": {"segments": [{"a": [100, 20], "b": [100, 150], "kind": "present"}, {"a": [100, 30], "b": [160, 120], "kind": "missing"}, {"a": [100, 120], "b": [160, 120], "kind": "missing"}, {"a": [100, 45], "b": [55, 120], "kind": "missing"}, {"a": [55, 120], "b": [100, 120], "kind": "present"}, {"a": [35, 155], "b": [165, 155], "kind": "missing"}, {"a": [35, 155], "b": [55, 185], "kind": "missing"}, {"a": [55, 185], "b": [145, 185], "kind": "present"}, {"a": [145, 185], "b": [165, 155], "kind": "missing"}, {"a": [100, 20], "b": [132, 32], "kind": "missing"}, {"a": [18, 60], "b": [18, 110], "kind": "decoy"}, {"a": [182, 60], "b": [182, 110], "kind": "decoy"}]}, "treasure": {"size": 9, "items": [{"name": "lemon", "col": 1, "row": 2}, {"name": "peach", "col": 7, "row": 1}, {"name": "melon", "col": 3, "row": 5}, {"name": "plum", "col": 5, "row": 7}, {"name": "apple", "col": 0, "row": 6}, {"name": "banana", "col": 8, "row": 4}, {"name": "grape", "col": 2, "row": 8}, {"name": "pear", "col": 6, "row": 3}], "questions": [{"type": "find", "item": 0}, {"type": "find", "item": 1}, {"type": "find", "item": 2}, {"type": "find", "item": 3}, {"type": "find", "item": 4}, {"type": "find", "item": 5}, {"type": "find", "item": 6}, {"type": "reverse", "col": 6, "row": 3, "choices": [7, 1, 3, 6]}]}, "build": {"viewBox": [320, 240], "slots": [{"id": "nose", "name": "Red rocket nose", "color": "#FF2B2B", "shape": {"kind": "poly", "points": "160,18 128,72 192,72"}}, {"id": "body", "name": "Cyan rocket body", "color": "#00B8D9", "shape": {"kind": "poly", "points": "128,72 192,72 192,168 128,168"}}, {"id": "window", "name": "Yellow round window", "color": "#FFC800", "shape": {"kind": "circle", "cx": 160, "cy": 108, "r": 22}}, {"id": "fin-left", "name": "Orange left fin", "color": "#FF9600", "shape": {"kind": "poly", "points": "128,118 88,182 128,168"}}, {"id": "fin-right", "name": "Purple right fin", "color": "#A560E8", "shape": {"kind": "poly", "points": "192,118 232,182 192,168"}}, {"id": "flame", "name": "Pink flame", "color": "#FF6FB5", "shape": {"kind": "poly", "points": "140,168 180,168 160,222"}}, {"id": "star", "name": "Yellow star", "color": "#FFD400", "shape": {"kind": "poly", "points": "52,22 60,44 84,45 65,59 71,82 52,68 33,82 39,59 20,45 44,44"}}, {"id": "moon", "name": "Blue moon", "color": "#1CB0F6", "shape": {"kind": "poly", "points": "272,24 246,48 272,78 252,84 228,58 238,32 258,20"}}, {"id": "cloud", "name": "Green cloud", "color": "#58CC02", "shape": {"kind": "ellipse", "cx": 262, "cy": 196, "rx": 44, "ry": 20}}], "decoys": [{"id": "decoy-heart", "name": "Black heart", "color": "#333333", "shape": {"kind": "poly", "points": "40,70 12,42 8,22 20,10 34,16 40,26 46,16 60,10 72,22 68,42"}}, {"id": "decoy-boat", "name": "Brown boat", "color": "#965A28", "shape": {"kind": "poly", "points": "8,44 72,44 58,66 22,66"}}, {"id": "decoy-fish", "name": "Grey fish", "color": "#9AA0A6", "shape": {"kind": "poly", "points": "6,40 28,16 50,20 74,8 66,40 74,72 50,60 28,64"}}], "tray": ["fin-right", "decoy-heart", "body", "star", "flame", "nose", "cloud", "window", "decoy-boat", "fin-left", "moon", "decoy-fish"], "decor": ""}, "path": {"start": 9, "ops": [["+", 7], ["x", 2], ["-", 12], ["+", 19], ["-", 16], ["x", 2], ["+", 14], ["-", 22], ["+", 11], ["x", 2], ["-", 27], ["+", 20], ["-", 15], ["x", 2], ["-", 34], ["+", 23], ["-", 18], ["+", 9]]}}}];
 let logicAktif = null;
 function lgIcon(name, size){
   size = size || 48;
@@ -942,14 +942,14 @@ function lgExampleHTML(id){
   if(id === "dots"){
     return '<span aria-hidden="true" style="display:flex;gap:6px;align-items:center">'
       + '<span class="chip" style="background:#FF2B2B;color:#1F1F1F;width:38px;height:38px">1</span>'
-      + '<span class="chip" style="background:#0066FF;color:#fff;width:38px;height:38px">2</span>'
-      + '<span class="chip" style="background:#00B050;color:#1F1F1F;width:38px;height:38px">3</span></span>'
+      + '<span class="chip" style="background:#FF7A00;color:#1F1F1F;width:38px;height:38px">2</span>'
+      + '<span class="chip" style="background:#FFD400;color:#1F1F1F;width:38px;height:38px">3</span></span>'
       + '<svg width="110" height="76" viewBox="0 0 110 76" aria-hidden="true">'
       + '<polyline points="18,58 55,18 92,58" fill="none" stroke="#333" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>'
       + '<circle cx="18" cy="58" r="13" fill="#FF2B2B" stroke="#333" stroke-width="3"/>'
-      + '<circle cx="55" cy="18" r="13" fill="#0066FF" stroke="#333" stroke-width="3"/>'
-      + '<circle cx="92" cy="58" r="13" fill="#00B050" stroke="#333" stroke-width="3"/></svg>'
-      + '<span>Tap red, then blue, then green.</span>';
+      + '<circle cx="55" cy="18" r="13" fill="#FF7A00" stroke="#333" stroke-width="3"/>'
+      + '<circle cx="92" cy="58" r="13" fill="#FFD400" stroke="#333" stroke-width="3"/></svg>'
+      + '<span>Tap red, then orange, then yellow.</span>';
   }
   if(id === "sums"){
     return '<span style="display:flex;align-items:center;gap:6px">'+lgIcon("star",40)+' = 2</span>'
@@ -1291,12 +1291,23 @@ function lgRenderSums(i, st, marks){
     var label = isReverse
       ? (d.reverse.label || ("Basket "+(bi+1)+": the total is "+d.reverse.total+". Find the "+d.reverse.unknown+"."))
       : "Basket "+(bi+1);
-    var picsHTML = pics.map(function(name){ return lgIcon(name,50); }).join("");
+    /* Reverse-count basket: the unknown pictures must stay hidden,
+       otherwise the answer can simply be counted from the picture.
+       Show the known pictures plus one mystery placeholder. */
+    var hideUnknown = isReverse && d.reverse.count;
+    var shownPics = hideUnknown
+      ? pics.filter(function(name){ return name !== d.reverse.unknown; }) : pics;
+    var picsHTML = shownPics.map(function(name){ return lgIcon(name,50); }).join("")
+      + (hideUnknown
+          ? '<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;border:3px dashed #8A7A52;background:#FFF3D6;color:#5C4500;font-family:\'Baloo 2\',sans-serif;font-weight:800;font-size:28px">?</span>'
+          : "");
     var val = ans.values[bi];
     return '<div class="basket'+markCls+'">'
       + (st.showMarks ? lgBadge(marks[bi]) : "")
       + '<span class="basket-label">'+label+'</span>'
-      + '<span class="basket-pics" aria-label="Pictures: '+pics.join(", ")+'">'+picsHTML+'</span>'
+      + '<span class="basket-pics" aria-label="Pictures: '+(hideUnknown
+            ? shownPics.join(", ")+", and some hidden "+d.reverse.unknown+"s"
+            : pics.join(", "))+'">'+picsHTML+'</span>'
       + (isReverse
           ? '<span class="basket-total" style="display:flex;align-items:center;gap:6px">'+lgIcon(d.reverse.unknown,34)+(d.reverse.count ? ' x ?' : ' = ?')+'</span>'
           : '<span class="basket-total">Total = ?</span>')
@@ -1540,16 +1551,25 @@ function lgRenderBuild(i, st, marks){
   });
   scene += d.decor || "";
 
+  /* Hit order: bigger places first, smaller places on top, so a place
+     nested inside another (e.g. the round window inside the rocket
+     body) can still be tapped. The place matching the piece in hand
+     always goes on top: tapping the middle of the body while holding
+     the body piece must land on the body, not on the window drawn
+     over its centre (and vice versa for the window piece). */
   var hits = d.slots.slice().sort(function(p, q){
+      var pSel = ans.selectedPiece === p.id, qSel = ans.selectedPiece === q.id;
+      if(pSel !== qSel) return pSel ? 1 : -1;
       var bp = lgShapeBBox(p.shape), bq = lgShapeBBox(q.shape);
       return (bq.w*bq.h) - (bp.w*bp.h);
-    }).map(function(slot){
+    }).map(function(slot, hi){
     var bb = lgShapeBBox(slot.shape);
     var cx = (bb.x+bb.w/2)/d.viewBox[0]*100, cy = (bb.y+bb.h/2)/d.viewBox[1]*100;
     var w = bb.w/d.viewBox[0]*100, h = bb.h/d.viewBox[1]*100;
     var placedId = ans.placed[slot.id];
     return '<button type="button" class="slot-hit'+(ans.selectedPiece?" ready":"")
-      + '" style="left:'+cx+'%;top:'+cy+'%;width:max('+w+'%,44px);height:max('+h+'%,44px)"'
+      + '" style="left:'+cx+'%;top:'+cy+'%;width:max('+w+'%,44px);height:max('+h+'%,44px);z-index:'+(hi+1)
+      + (slot.shape.kind === "circle" ? ';border-radius:50%' : '')+'"'
       + ' data-action="slot" data-id="'+slot.id+'" data-fid="slot-'+slot.id
       + '" aria-label="'+slot.name+' place'+(placedId?", has the "+allPieces[placedId].name+" piece. Tap to take it out":" , empty")+'"></button>';
   }).join("");
@@ -1577,14 +1597,11 @@ function lgRenderBuild(i, st, marks){
 
 function lgRenderPath(i, st, marks){
   var d = lgData().path, ans = st.ans;
-  var vals = lgPathValues(d);
-  var target = vals[vals.length-1];
   var totalBoxes = d.ops.length + 1;
   var perRow = 4;
   var rows = Math.ceil(totalBoxes/perRow);
   var html = '<div class="path-meta">'
-    + '<span class="meta-chip start">Start: '+d.start+'</span>'
-    + '<span class="meta-chip target">Target: '+target+'</span></div>'
+    + '<span class="meta-chip start">Start: '+d.start+'</span></div>'
     + '<div class="path-rows">';
 
   function boxHTML(boxIdx){
